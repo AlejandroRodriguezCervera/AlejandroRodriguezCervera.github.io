@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_7fbcbdf3d2f0900cdd88eaf437c3eaf6 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_7fbcbdf3d2f0900cdd88eaf437c3eaf6" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_7fbcbdf3d2f0900cdd88eaf437c3eaf6 = L.map(
+                "map_7fbcbdf3d2f0900cdd88eaf437c3eaf6",
+                {
+                    center: [40.734695, -73.990372],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 12,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var poly_line_b7e066f459bbc035bf5592276161ec14 = L.polyline(
+                [[40.5774, -74.15], [40.5774, -73.7004]],
+                {"bubblingMouseEvents": true, "color": "yellow", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "yellow", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var poly_line_f70d5c95fad1f365378f3758ee046f36 = L.polyline(
+                [[40.5774, -73.7004], [40.9176, -73.7004]],
+                {"bubblingMouseEvents": true, "color": "yellow", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "yellow", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var poly_line_0b478997e1dbaa79a5466a20808c985d = L.polyline(
+                [[40.9176, -73.7004], [40.9176, -74.15]],
+                {"bubblingMouseEvents": true, "color": "yellow", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "yellow", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var poly_line_81045c61494d18377fc27d1f41f6c5d0 = L.polyline(
+                [[40.9176, -74.15], [40.5774, -74.15]],
+                {"bubblingMouseEvents": true, "color": "yellow", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "yellow", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var tile_layer_3f4f2ec2827d4fad71810bcece41ee9b = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_3f4f2ec2827d4fad71810bcece41ee9b.addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_c46b817e510c381343170f4f2f3ee8b2 = L.marker(
+                [40.61521911621094, -74.15992736816406],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_d7e862d8ba9c189cfb2ecaac6a385fdd = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_c46b817e510c381343170f4f2f3ee8b2.setIcon(icon_d7e862d8ba9c189cfb2ecaac6a385fdd);
+            
+    
+            var marker_468dbc066693a7d95c5906a246ad96aa = L.marker(
+                [40.76496887207031, -73.53260040283203],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_fe0120a35400a3259b0a9f408c58d20d = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_468dbc066693a7d95c5906a246ad96aa.setIcon(icon_fe0120a35400a3259b0a9f408c58d20d);
+            
+    
+            var marker_98f533b663b19544086d4df483053097 = L.marker(
+                [43.43459701538086, -92.2854995727539],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_f4dbd747623227f96592b4ab44bd556e = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_98f533b663b19544086d4df483053097.setIcon(icon_f4dbd747623227f96592b4ab44bd556e);
+            
+    
+            var marker_2239e636598f8e27507b2c5a6878af82 = L.marker(
+                [40.69314193725586, -74.1863021850586],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_5bb617034c9a44168b28714469a7b3c2 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_2239e636598f8e27507b2c5a6878af82.setIcon(icon_5bb617034c9a44168b28714469a7b3c2);
+            
+    
+            var marker_1e84574a883dbc79cb9f6f1543ec7e15 = L.marker(
+                [40.695552825927734, -74.17948150634766],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_e9b27f79e989c0f46cc8e4d4ddaa473b = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_1e84574a883dbc79cb9f6f1543ec7e15.setIcon(icon_e9b27f79e989c0f46cc8e4d4ddaa473b);
+            
+    
+            var marker_e204d53157990995f93c9186f9db850b = L.marker(
+                [40.56810760498047, -74.11202239990234],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_0e81b2d538a8ca3b0fb3ddd9e6ce1535 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_e204d53157990995f93c9186f9db850b.setIcon(icon_0e81b2d538a8ca3b0fb3ddd9e6ce1535);
+            
+    
+            var marker_56d1743fc9ae847cb79d4ffa9da885b7 = L.marker(
+                [51.40214157104492, -68.50385284423828],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_37e542234d18ad6e4cba7101d9d2270f = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_56d1743fc9ae847cb79d4ffa9da885b7.setIcon(icon_37e542234d18ad6e4cba7101d9d2270f);
+            
+    
+            var marker_6087549882618e8eb1ebeca8e0511bfc = L.marker(
+                [40.56262969970703, -74.00051879882812],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_951212e47099dba1a32fcc80ec9e1dea = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_6087549882618e8eb1ebeca8e0511bfc.setIcon(icon_951212e47099dba1a32fcc80ec9e1dea);
+            
+    
+            var marker_fed345e853aac9201abcf47cd3e57690 = L.marker(
+                [40.69314193725586, -74.1863021850586],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_7da0e44f4b92b994088b52e326c6423d = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_fed345e853aac9201abcf47cd3e57690.setIcon(icon_7da0e44f4b92b994088b52e326c6423d);
+            
+    
+            var marker_c7376e4441a2d15d054947b910e23566 = L.marker(
+                [40.69314193725586, -74.1863021850586],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_55345abd01c602aee3fdb2c78f43713b = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_c7376e4441a2d15d054947b910e23566.setIcon(icon_55345abd01c602aee3fdb2c78f43713b);
+            
+    
+            var marker_76b31ee9d62b958ca8fb98843a3e28af = L.marker(
+                [40.69314193725586, -74.1863021850586],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_22a070924affafeb713fafd1b748264b = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_76b31ee9d62b958ca8fb98843a3e28af.setIcon(icon_22a070924affafeb713fafd1b748264b);
+            
+    
+            var marker_acb02269f56dccf9a705e25e97d9becd = L.marker(
+                [42.08877944946289, -67.78948211669922],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_3397e05ab8e0886a8efe31208c951c20 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_acb02269f56dccf9a705e25e97d9becd.setIcon(icon_3397e05ab8e0886a8efe31208c951c20);
+            
+    
+            var marker_14a8441b96c3fe09be9f58d0a3e89cf3 = L.marker(
+                [40.69314193725586, -74.1863021850586],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_a0440dbcba399492e127eafaadbf6f93 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_14a8441b96c3fe09be9f58d0a3e89cf3.setIcon(icon_a0440dbcba399492e127eafaadbf6f93);
+            
+    
+            var marker_d673410d214c5e25dcf035467a30fbc1 = L.marker(
+                [40.764827728271484, -73.53260803222656],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var icon_4f8a4f1b2239dd04b009dc97cf3a23ff = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "map-marker",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+                marker_d673410d214c5e25dcf035467a30fbc1.setIcon(icon_4f8a4f1b2239dd04b009dc97cf3a23ff);
+            
+    
+            var marker_0bdebe147b2a008fecbc27eda8608259 = L.marker(
+                [40.75651931762695, -73.96428680419922],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_434e829b73c75cdd17a945c3bdd57aba = L.marker(
+                [40.74177932739258, -73.98096466064453],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_a61985e8c867ddc720528f95a2bdb15c = L.marker(
+                [40.733097076416016, -73.99983215332031],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_573fffbbb2108247c56f1ee71f79635e = L.marker(
+                [40.73284912109375, -74.00221252441406],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_a974b449af1294a8222f29ddf3513c21 = L.marker(
+                [40.806636810302734, -73.94218444824219],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_8af2078e191439f514137caa1c336e04 = L.marker(
+                [40.744407653808594, -73.98128509521484],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_be8765758fde6e2635fd412c79dc3693 = L.marker(
+                [40.778167724609375, -73.9527359008789],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_9ca562929331bb879f7f243254b3edf1 = L.marker(
+                [40.7181396484375, -74.00297546386719],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_0bf4b48c438caf20442ed3ce6b50d518 = L.marker(
+                [40.64527893066406, -73.77680969238281],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_fe17ec66042c482f35911794dd007d9e = L.marker(
+                [40.755836486816406, -73.98795318603516],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_1b993701c7f0da84e19e3109e88ce598 = L.marker(
+                [40.75465774536133, -73.9712142944336],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_d46b6084de2ef8f4ebf0270051f7a79e = L.marker(
+                [40.73942565917969, -74.0077133178711],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_3064dd6dd39afd705fcd02289e93c7a5 = L.marker(
+                [40.77933120727539, -73.9621810913086],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_8375c6c52b3702117a2b6aaecebecd72 = L.marker(
+                [40.77968215942383, -73.98089599609375],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_c2763ad8cf2443d1377ea02f1b9947cf = L.marker(
+                [40.735260009765625, -73.99223327636719],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_b256998a09c384664f2aea8cd901f175 = L.marker(
+                [40.77915954589844, -73.962158203125],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_277635580fd7499887cd3c9f0c920f67 = L.marker(
+                [40.77067184448242, -73.96476745605469],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_49cc43e638d9dda80eeb38d7461c7a4f = L.marker(
+                [40.74229049682617, -73.99076080322266],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_e7b6b5e83cdb8e3962e539771dff814c = L.marker(
+                [40.767974853515625, -73.98416900634766],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_84c9b4504b470cbe65a59dcbc8db8e62 = L.marker(
+                [40.76554489135742, -73.9608154296875],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_956d17f27221e44f65065ec80baecd60 = L.marker(
+                [40.7576904296875, -73.97869873046875],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_29ebf2f60123062628a76345707f9254 = L.marker(
+                [40.72355270385742, -73.99662017822266],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_8493e7d6ac42a62b9702391b6dacb07d = L.marker(
+                [40.73646545410156, -73.98462677001953],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_1ece3da151c12597e58a55fdb55ac2cb = L.marker(
+                [40.776885986328125, -73.9795150756836],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_2263bdda3f5860e9a630d6b7ae647e1f = L.marker(
+                [40.70394515991211, -74.01121520996094],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_ddfa0c06d125b15f00e56a3f1e2c7fc5 = L.marker(
+                [40.7491569519043, -74.00293731689453],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_8da0ec52526326ae393b74565f334c5e = L.marker(
+                [40.76957321166992, -73.98461151123047],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_2c52744668dd15c3d38fa2e64bb7d5a4 = L.marker(
+                [40.74755859375, -73.97400665283203],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_fcecddbab9c4e3ee2dece18609211d55 = L.marker(
+                [40.75681686401367, -73.97116088867188],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_9977e71c31ab2cbabb2e692f1740ac6c = L.marker(
+                [40.77892303466797, -73.95599365234375],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_74b101bc71aac0d0846e9de3c790bc30 = L.marker(
+                [40.76228713989258, -73.9643783569336],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_9f1378b028b012a0b2ef334800127d24 = L.marker(
+                [40.76249694824219, -73.98235321044922],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_e48b1af63ca128ac58cfa9a56014ae60 = L.marker(
+                [40.79267883300781, -73.96717834472656],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_4f80564bd8df944c95cc4ab43b0fc2d1 = L.marker(
+                [40.759796142578125, -73.98503875732422],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_5620c4bf2edb3baf0e01d04e76933ac3 = L.marker(
+                [40.75910568237305, -73.98857879638672],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_5eed7f5c07abccfd4a6bffaeb0a40ef2 = L.marker(
+                [40.78697967529297, -73.95217895507812],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_d235a1182a3510fd92e8e6aa4f2dd8c5 = L.marker(
+                [40.720680236816406, -73.98699951171875],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_ae929a8544f7e1ecef4613ceb045b04d = L.marker(
+                [40.76883316040039, -73.95858001708984],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_337bbf0c73b9acc433f98deb84d0e013 = L.marker(
+                [40.725616455078125, -74.00492858886719],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_39ef9438ea6e06f4e86a5610fd2c8b05 = L.marker(
+                [40.7707633972168, -73.98248291015625],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_c0ba3bb2ab5a21b238d81fb9ad3fea56 = L.marker(
+                [40.75114059448242, -73.98027801513672],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_e793fd35d831de00f39f5b65dd5f6633 = L.marker(
+                [40.765865325927734, -73.98225402832031],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_5928f3b9d3c9669d431d5f27b5010694 = L.marker(
+                [40.7593879699707, -73.9844741821289],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_da8d250b2601c1bb524353d335ee8396 = L.marker(
+                [40.76414489746094, -73.96343231201172],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_215a99a5d7f09b1c66658b23fdf16582 = L.marker(
+                [40.75752639770508, -73.98226165771484],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_b674c5e18bae519dc87061e94d208eb0 = L.marker(
+                [40.74772644042969, -73.98074340820312],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_761d8da8d073681676b7842332454b00 = L.marker(
+                [40.741634368896484, -73.99584197998047],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_feccc17907bb91bf3cce6ac6f56896c5 = L.marker(
+                [40.76525115966797, -73.98023223876953],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_d24d4e1e26ebcab719fe150b9236808b = L.marker(
+                [40.73616027832031, -73.99321746826172],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_0144078cdd4e8e547316068e1d31df0e = L.marker(
+                [40.7492561340332, -73.99187469482422],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_e64aa94a4e3815a2d1b19baf0917b85b = L.marker(
+                [40.73405075073242, -73.99919891357422],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_17b89254d6cc86f6950d26f2ffe9b22f = L.marker(
+                [40.764068603515625, -73.96866607666016],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_4efe3c29891b5c9392963e29492ce610 = L.marker(
+                [40.78887939453125, -73.97976684570312],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_17de5a7064d70aaf7d7d6a2a67411166 = L.marker(
+                [40.764198303222656, -73.98075103759766],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_ea4b3464969aa3a1df8dc2c9a8b43892 = L.marker(
+                [40.77280044555664, -73.98187255859375],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_1ce0385ca7b3afbbc15f852f50baf2cb = L.marker(
+                [40.692955017089844, -73.99307250976562],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_862d1e2121c2426c1b14a2fb62c5f070 = L.marker(
+                [40.764583587646484, -73.97737884521484],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_de7bc623002f0d559c8dbb4c6f9c0be6 = L.marker(
+                [40.722938537597656, -74.0050277709961],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_c63b54edaf2e5b30488a34dd8f6eb4e8 = L.marker(
+                [40.74430465698242, -73.99040222167969],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_34a36ab21960df0016624a53234454b0 = L.marker(
+                [40.7531852722168, -73.9780044555664],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_bd10d74bc601ebf6e4cc637923f6f8ef = L.marker(
+                [40.7526969909668, -73.98603820800781],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_d8d56ef9e9f2457e64157d23f04ae7ae = L.marker(
+                [40.76142120361328, -73.99945831298828],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_a18306cb48864bf3944fb7b9d91ec240 = L.marker(
+                [40.72359848022461, -73.9854507446289],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_997a07263c7ff791b448579f034f1045 = L.marker(
+                [40.745880126953125, -73.98059844970703],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_60eb212c9d0016ade99b3ce4205561dc = L.marker(
+                [40.78446578979492, -73.9521713256836],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_059b541fd8fa3236c778687eba52b550 = L.marker(
+                [40.74972915649414, -73.99116516113281],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_8b81960eaa380f84d873555f47f1b02c = L.marker(
+                [40.74860382080078, -73.99266815185547],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_85a114654dab0ffa1a5173e2cc347dbd = L.marker(
+                [40.74094772338867, -74.00537872314453],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_b52b129a69ce1f450af1d0c9eda230f8 = L.marker(
+                [40.761131286621094, -73.9709701538086],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_478e50fed2140f204f6e2a880aefe255 = L.marker(
+                [40.73561477661133, -74.00593566894531],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_6d8a669816b198bce99a284e4b9e2c8b = L.marker(
+                [40.77402877807617, -73.87325286865234],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_96712ca6c30e5aea1da42d4d3d63a586 = L.marker(
+                [40.75640869140625, -73.96424865722656],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_78af439cfb4e216a61936fa932cd1a07 = L.marker(
+                [40.76148986816406, -73.96888732910156],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_3774578cefdae4ca1356ece14d724ad5 = L.marker(
+                [40.65516662597656, -74.00717163085938],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_f1d7194d3c85c7fa5b6d9b398bbbbb3c = L.marker(
+                [40.775447845458984, -73.98422241210938],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_49e3a307121ff00a77d1fad78278625d = L.marker(
+                [40.743961334228516, -73.98175811767578],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_8ceab781b2a0e6977382c1d025b4af45 = L.marker(
+                [40.7638053894043, -73.97631072998047],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_925d918ed32e2cf3bbc2b2539c247bd2 = L.marker(
+                [40.75226974487305, -73.99344635009766],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_c37898b09939d729fcbb73a15b501cca = L.marker(
+                [40.719642639160156, -73.99454498291016],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_ba1fc249aefd2e897c656879d2f1075f = L.marker(
+                [40.8120002746582, -73.96142578125],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_f0abb2264a9faba88d08ecf0b7112b94 = L.marker(
+                [40.74311828613281, -73.9801025390625],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_4f0573919db64e51b163573e33d32652 = L.marker(
+                [40.741485595703125, -73.98751068115234],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_90f85e6dee3ba07065923fe65ccb50ef = L.marker(
+                [40.73714828491211, -73.98491668701172],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_f64a7f9fe65f969f722f1682b39fc19c = L.marker(
+                [40.72747802734375, -74.00111389160156],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_db0afdfb446ef672c356719336d4171f = L.marker(
+                [40.73150634765625, -73.98731994628906],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_4542e52f34ebd46b8b1bb078f6d2c07d = L.marker(
+                [40.74893569946289, -73.99201202392578],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_fd3003aba8a5c40db8d9973b390f9594 = L.marker(
+                [40.76597595214844, -73.95718383789062],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_d93066d420f2bbf320978a7870ad0227 = L.marker(
+                [40.73660659790039, -73.97871398925781],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_fd46dda94ce3961220382656301e183a = L.marker(
+                [40.71421813964844, -74.01541137695312],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_a96f474cfb059433e35ba217bc6e5b07 = L.marker(
+                [40.752166748046875, -73.9897689819336],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_803e45b4afe0fdacea4a620ca2e8ab38 = L.marker(
+                [40.75953674316406, -73.97164154052734],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_8e66cc7f2e95199ef3e29e867197bfd3 = L.marker(
+                [40.727378845214844, -74.00043487548828],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            var marker_bc5e31103b6ee120511d7bc36a03a9f3 = L.marker(
+                [40.76852035522461, -73.98243713378906],
+                {
+}
+            ).addTo(map_7fbcbdf3d2f0900cdd88eaf437c3eaf6);
+        
+    
+            map_7fbcbdf3d2f0900cdd88eaf437c3eaf6.fitBounds(
+                [[40.5774, -74.15], [40.9176, -73.7004]],
+                {"padding": [20, 20]}
+            );
+        
+</script>
+</html>

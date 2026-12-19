@@ -69,7 +69,7 @@ section h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:12px}
 .card p{margin:0 0 14px;color:var(--mute);font-size:15.5px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:auto 0 16px;padding:0;list-style:none}
 .tags li{font-size:13px;padding:3px 10px;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
-.card .go{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none;min-height:44px}
+.card .go{margin-right:18px;display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none;min-height:44px}
 .card .go:hover{text-decoration:underline}
 .card .go.off{color:var(--mute);font-weight:500}
 .card.star{border:2px solid var(--sky)}
@@ -230,18 +230,19 @@ const P=[
   es:['Previsión de calidad del aire con MLOps','Predicción a 24-48 h de NO2 y O3 por estación con reentrenamiento semanal, registro de modelos, monitorización de drift y API en Docker.'],
   en:['Air quality forecasting with MLOps','24-48 h NO2 and O3 forecasts per station with weekly retraining, a model registry, drift monitoring and a Dockerised API.'],
   t:['LightGBM','MLflow','Evidently','FastAPI']},
- {repo:'nlp-transformers-finetuning',f:'ml',ready:0,
-  es:['Fine-tuning de transformers para NLP','Clasificación de inferencia (MNLI), preguntas y respuestas extractivas (SQuAD) y ajuste QLoRA de Qwen2.5-7B, con tabla de resultados comparada.'],
-  en:['Fine-tuning transformers for NLP','Natural language inference (MNLI), extractive question answering (SQuAD) and QLoRA tuning of Qwen2.5-7B, with a side-by-side results table.'],
+ {repo:'nlp-transformers-finetuning',f:'ml',ready:1,
+  es:['Fine-tuning de transformers: de DeBERTa a QLoRA en un LLM de 7B','DeBERTa-v3 para inferencia textual (MNLI, 0,91 de accuracy) y QA extractiva (SQuAD), y Qwen2.5-7B con QLoRA en una GPU T4 gratuita, con decodificación restringida para que no invente respuestas.'],
+  en:['Fine-tuning transformers: from DeBERTa to QLoRA on a 7B LLM','DeBERTa-v3 for natural language inference (MNLI, 0.91 accuracy) and extractive QA (SQuAD), and Qwen2.5-7B with QLoRA on a free T4 GPU, using constrained decoding so it cannot hallucinate answers.'],
   t:['PyTorch','Transformers','PEFT / QLoRA','Hugging Face']},
- {repo:'nyc-taxi-pyspark',f:'de',ready:0,
-  es:['Taxis de Nueva York con PySpark','Procesado de millones de viajes con PySpark en Databricks, join espacial con los barrios de la ciudad y mapas interactivos de demanda.'],
-  en:['NYC taxis with PySpark','Processing millions of trips with PySpark on Databricks, a spatial join with city zones and interactive demand maps.'],
-  t:['PySpark','Databricks','GeoPandas','Folium']},
- {repo:'customer-churn-ml',f:'ds',ready:0,
-  es:['Predicción de abandono de clientes','Clasificación de churn con SVM, ensembles y stacking (AUC 0,92 en validación cruzada), traducida a coste de negocio.'],
-  en:['Customer churn prediction','Churn classification with SVM, ensembles and stacking (cross-validated AUC 0.92), translated into business cost.'],
-  t:['scikit-learn','SVM','Stacking','pandas']},
+ {repo:'nyc-taxi-tips-spatial-pyspark',f:'de',ready:1,
+  es:['¿Se dan menos propinas en los barrios pobres de Nueva York?','Pipeline en PySpark sobre Databricks con 12,7 millones de viajes de taxi y un join espacial punto en polígono con los 59 distritos de la ciudad. Por viaje no hay relación; por distrito aparece r ≈ −0,33, una falacia ecológica.'],
+  en:['Do New Yorkers tip less in poorer neighbourhoods?','PySpark pipeline on Databricks over 12.7M taxi trips with a point-in-polygon spatial join to the city\u2019s 59 districts. No link at trip level; r ≈ −0.33 by district, an ecological fallacy.'],
+  t:['PySpark','Databricks','Spatial SQL','GeoPandas','Folium'],
+  demo:[['maps/districts_poverty.html',{es:'Mapa de pobreza',en:'Poverty map'}],['maps/pickups_inliers_outliers.html',{es:'Mapa de recogidas',en:'Pickups map'}]]},
+ {repo:'telecom-churn-svm-ensembles',f:'ds',ready:1,
+  es:['Abandono de clientes de telecomunicaciones','Detecté que el 62 % de las filas eran duplicados que inflaban las métricas. Con validación sin fugas, un stacking de SVM, random forest y KNN llega a ROC-AUC 0,914 y F1 0,81 en test.'],
+  en:['Telecom customer churn','Found that 62% of the rows were duplicates inflating every metric. With leak-free validation, a stacking of SVM, random forest and KNN reaches 0.914 ROC-AUC and 0.81 F1 on test.'],
+  t:['scikit-learn','SVM','Bagging','Stacking']},
  {repo:'Habitabilidad-en-Exoplanetas-NASA-',f:'an',ready:1,
   es:['Habitabilidad de exoplanetas de la NASA','Análisis del catálogo de exoplanetas de la NASA en busca de candidatos habitables.'],
   en:['NASA exoplanet habitability','Analysis of NASA\u2019s exoplanet catalogue looking for habitable candidates.'],
@@ -268,9 +269,11 @@ const card=p=>`<article class="card${p.star?' star':''}" data-f="${p.f}">
  <h3>${bi({es:p.es[0],en:p.en[0]})}</h3>
  <p>${bi({es:p.es[1],en:p.en[1]})}</p>
  <ul class="tags">${p.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ ${(p.demo||[]).map(([u,l])=>`<a class="go" href="${esc(u)}" rel="noopener">${bi(l)} ↗</a>`).join('')}
  ${p.ready?`<a class="go" href="${GH+encodeURIComponent(p.repo)}" rel="noopener">${bi({es:'Ver repositorio',en:'View repository'})} →</a>`:`<span class="go off">${bi({es:'Repositorio en preparación',en:'Repository coming soon'})}</span>`}
 </article>`;
-document.getElementById('grid').innerHTML=P.map(card).join('');
+const rank=p=>p.f==='an'?2:(p.ready?0:1);
+document.getElementById('grid').innerHTML=[...P].sort((x,y)=>rank(x)-rank(y)).map(card).join('');
 document.getElementById('stackgrid').innerHTML=S.map(([h,l])=>`<div><h3>${bi(h)}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
 
 const fb=[...document.querySelectorAll('.filters button')];
