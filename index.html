@@ -151,7 +151,7 @@ footer{background:var(--ink);color:var(--bg);opacity:.95;font-size:14px;padding:
           <rect width="92" height="26" rx="13" fill="#fff" opacity=".9"/><text x="46" y="17" text-anchor="middle">ingest → dbt</text>
         </g>
       </svg>
-      <figcaption class="cap"><span data-l="es">Ilustración del proyecto de pipeline del mercado eléctrico (curva de ejemplo).</span><span data-l="en">Illustration from the electricity market pipeline project (example curve).</span></figcaption>
+      <figcaption class="cap"><span data-l="es">Ilustración del pipeline del mercado eléctrico (curva de ejemplo; los datos reales están en su dashboard).</span><span data-l="en">Illustration of the electricity market pipeline (example curve; real data is on its dashboard).</span></figcaption>
     </figure>
   </div>
 </header>
@@ -210,10 +210,11 @@ footer{background:var(--ink);color:var(--bg);opacity:.95;font-size:14px;padding:
 /* Para enlazar un repo nuevo: pon ready:true. La URL sale de GH + repo. */
 const GH='https://github.com/AlejandroRodriguezCervera/';
 const P=[
- {repo:'spain-electricity-pipeline',f:'de',star:1,ready:0,
-  es:['Pipeline del mercado eléctrico español','Ingesta diaria e incremental de demanda, generación y precios de la API de Red Eléctrica, cruzada con meteorología de AEMET, modelada con dbt y publicada en un dashboard que se actualiza solo.'],
-  en:['Spanish electricity market pipeline','Daily incremental ingestion of demand, generation and prices from the Red Eléctrica API, joined with AEMET weather, modelled with dbt and served on a self-updating dashboard.'],
-  t:['Python','DuckDB','dbt','Dagster','GitHub Actions']},
+ {repo:'ree-energy-pipeline',f:'de',star:1,ready:1,
+  es:['Pipeline del mercado eléctrico español','Pipeline ELT con la API de Red Eléctrica, modelado con dbt sobre DuckDB, testeado y orquestado con Dagster, con un dashboard que GitHub Actions actualiza cada día. Las horas a precio cero o negativo pasaron de 3 en 2022 a 954 en 2026.'],
+  en:['Spanish electricity market pipeline','ELT pipeline on the Red Eléctrica API, modelled with dbt on DuckDB, tested and orchestrated with Dagster, with a dashboard refreshed daily by GitHub Actions. Zero or negative-price hours went from 3 in 2022 to 954 in 2026.'],
+  t:['Python','DuckDB','dbt','Dagster','GitHub Actions','Plotly'],
+  demo:[['https://alejandrorodriguezcervera.github.io/ree-energy-pipeline/',{es:'Dashboard en vivo',en:'Live dashboard'}]]},
  {repo:'boe-rag-assistant',f:'ml',star:1,ready:0,
   es:['Asistente RAG sobre el BOE','Responde preguntas sobre legislación española citando el artículo exacto. Búsqueda híbrida con reranker y un set de evaluación propio para medir recall y fidelidad de cada variante.'],
   en:['RAG assistant over the Spanish BOE','Answers questions on Spanish law citing the exact article. Hybrid search with a reranker and a custom evaluation set that measures recall and faithfulness for each variant.'],
