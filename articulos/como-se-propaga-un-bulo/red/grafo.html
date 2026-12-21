@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El grafo de los bulos y sus desmentidos</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#10223a,#e8f1f8);--bg:light-dark(#fff,#0b1726);--line:light-dark(#d6e6f2,#21364f);--mute:light-dark(#4a5d75,#a9bccf);--k1:light-dark(#f47230,#e76624);--k0:light-dark(#257de0,#338ced);--k2:light-dark(#00b894,#00a888)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:clamp(12px,2.5vw,26px) 16px}
+h1{font:600 clamp(22px,3.2vw,32px)/1.2 Outfit,Inter,system-ui,sans-serif;margin:0 0 6px;text-wrap:balance}p{margin:0 0 12px;color:var(--mute);max-width:78ch}
+ul{display:flex;flex-wrap:wrap;gap:4px 24px;list-style:none;margin:0 0 12px;padding:0;font-size:15px}li{display:flex;align-items:center;gap:8px}li i{width:13px;height:13px;border-radius:50%}
+.row{display:flex;flex-wrap:wrap;gap:10px}select{flex:1 1 260px;min-width:0;min-height:44px;padding:0 10px;font:500 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+button{min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:99px;background:none;color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+canvas{display:block;width:100%;height:min(78vh,860px);cursor:grab;touch-action:none;margin-top:8px}
+#s{min-height:48px;margin:8px 0 0;font-size:15px}:focus-visible{outline:3px solid var(--k1);outline-offset:2px}
+</style>
+</head>
+<body><main>
+<h1>El grafo de los bulos y sus desmentidos</h1>
+<p>Los nodos grandes son mensajes y los pequeños, cuentas. Cada línea es un repost. Arrastra para moverte, usa la rueda o dos dedos para acercarte y toca un nodo para ver sus conexiones.</p>
+<ul><li><i style="background:var(--k1)"></i>Solo bulos</li><li><i style="background:var(--k0)"></i>Solo desmentidos</li><li><i style="background:var(--k2)"></i><span id="b"></span></li></ul>
+<div class="row"><select id="c" aria-label="Bulo"><option value="-1">Los nueve bulos</option></select><button id="m" aria-pressed="false">Resaltar a quienes comparten ambos</button><button id="z">Ver todo</button></div>
+<canvas id="v" role="img" aria-label="Grafo de cuentas y mensajes"></canvas><p id="s"></p>
+</main>
+<script>
+const $=i=>document.getElementById(i),cv=$('v'),g=cv.getContext('2d');let G,adj,k=1,ox=0,oy=0,sel=-1,col,deg,W,H;
+const css=n=>{const s=document.createElement('i');s.style.color=`var(${n})`;document.body.append(s);const c=getComputedStyle(s).color;s.remove();return c},cols=()=>col=[css('--k0'),css('--k1'),css('--k2'),css('--ink'),css('--bg')];
+const F=n=>n.toLocaleString('es-ES',{useGrouping:'always'}),R=i=>G.n[i][3]>=0?5+Math.sqrt(deg[i])*.75:2.3;
+const fit=()=>{k=Math.min(W,H)/1040;ox=(W-1000*k)/2;oy=(H-1000*k)/2};
+function on(){const c=+$('c').value,m=$('m').getAttribute('aria-pressed')==='true',s=new Uint8Array(G.n.length);
+  if(sel>=0){s[sel]=1;adj[sel].forEach(j=>s[j]=1);return s}
+  G.n.forEach((n,i)=>{if(n[3]>=0&&(c<0||n[3]===c)){s[i]=1;adj[i].forEach(j=>{if(!m||G.n[j][2]===2)s[j]=1})}});return s}
+function draw(){const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;const w=Math.round(W*r),h=Math.round(H*r);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);const s=on(),X=i=>ox+G.n[i][0]*k,Y=i=>oy+G.n[i][1]*k,z=Math.min(3,Math.max(.55,Math.sqrt(k))),full=s.reduce((a,b)=>a+b,0)>1500;
+  for(const live of[0,1])for(const q of[0,1]){g.strokeStyle=col[q];g.globalAlpha=live?(full?.2:.42):.035;g.lineWidth=live&&!full?.9:.6;g.beginPath();for(const[a,p]of G.e){if(G.n[p][2]!==q||!!(s[a]&&s[p])!==!!live)continue;g.moveTo(X(a),Y(a));g.lineTo(X(p),Y(p))}g.stroke()}
+  for(const live of[0,1])for(const q of[0,1,2]){g.fillStyle=col[q];g.globalAlpha=live?1:.1;g.beginPath();G.n.forEach((n,i)=>{if(n[3]>=0||n[2]!==q||!!s[i]!==!!live)return;const t=R(i)*z,x=X(i),y=Y(i);g.moveTo(x+t,y);g.arc(x,y,t,0,7)});g.fill()}
+  G.n.forEach((n,i)=>{if(n[3]<0)return;g.globalAlpha=s[i]?1:.12;g.fillStyle=col[n[2]];g.strokeStyle=col[4];g.lineWidth=2;g.beginPath();g.arc(X(i),Y(i),R(i)*z,0,7);g.fill();g.stroke()});g.globalAlpha=1}
+function say(){const c=+$('c').value;let t='';if(sel>=0){const n=G.n[sel];if(n[3]>=0)t=`Mensaje que ${n[2]?'difunde':'desmiente'} «${G.claims[n[3]][0]}». Lo compartieron ${F(deg[sel])} cuentas de la muestra.`;else{const h=adj[sel].filter(p=>G.n[p][2]).length;t=`Cuenta anónima. Compartió ${h} mensajes con bulos y ${deg[sel]-h} con desmentidos.`}}
+  else{const P=new Set,A=new Set;G.n.forEach((n,i)=>{if(n[3]>=0&&(c<0||n[3]===c)){P.add(i);adj[i].forEach(j=>A.add(j))}});t=`${F(P.size)} mensajes y ${F(A.size)} cuentas. ${F([...A].filter(j=>G.n[j][2]===2).length)} de ellas compartieron tanto bulos como desmentidos.`}$('s').textContent=t}
+const upd=()=>{draw();say()};
+fetch('graph.json').then(r=>r.json()).then(d=>{G=d;deg=G.n.map(()=>0);adj=G.n.map(()=>[]);for(const[a,p]of G.e){adj[a].push(p);adj[p].push(a);deg[a]++;deg[p]++}
+  d.claims.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0];$('c').append(o)});$('b').textContent=`Ambos (${F(G.n.filter(n=>n[3]<0&&n[2]===2).length)} cuentas)`;cols();draw();fit();upd();
+  $('c').onchange=()=>{sel=-1;upd()};$('m').onclick=()=>{sel=-1;$('m').setAttribute('aria-pressed',$('m').getAttribute('aria-pressed')!=='true');upd()};$('z').onclick=()=>{sel=-1;$('c').value=-1;$('m').setAttribute('aria-pressed','false');fit();upd()};
+  const pt=new Map;let mv=0,ds=0;const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]},zoom=(x,y,f)=>{const n=Math.min(12,Math.max(.25,k*f));f=n/k;ox=x-(x-ox)*f;oy=y-(y-oy)*f;k=n;draw()};
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoom(...pos(e),Math.exp(-e.deltaY*.0015))},{passive:false});
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,pos(e));mv=0;ds=0};
+  cv.onpointermove=e=>{if(!pt.has(e.pointerId))return;const a=pt.get(e.pointerId),b=pos(e);pt.set(e.pointerId,b);if(pt.size===1){mv+=Math.hypot(b[0]-a[0],b[1]-a[1]);ox+=b[0]-a[0];oy+=b[1]-a[1];draw()}else{mv=99;const[p,q]=[...pt.values()],n=Math.hypot(p[0]-q[0],p[1]-q[1]);if(ds)zoom((p[0]+q[0])/2,(p[1]+q[1])/2,n/ds);ds=n}};
+  cv.onpointercancel=e=>pt.delete(e.pointerId);cv.onpointerup=e=>{pt.delete(e.pointerId);ds=0;if(mv>6)return;const[x,y]=pos(e);let best=-1,bd=18;G.n.forEach((n,i)=>{const q=Math.hypot(ox+n[0]*k-x,oy+n[1]*k-y)-R(i);if(q<bd){bd=q;best=i}});sel=best;upd()};
+  let w0=W;new ResizeObserver(()=>{if(cv.clientWidth!==w0){w0=W=cv.clientWidth;H=cv.clientHeight;fit()}draw()}).observe(cv);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{cols();draw()});});
+</script></body></html>
