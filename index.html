@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alejandro Rodríguez Cervera · Data Scientist & Data Engineer</title>
-<meta name="claude:search" content="Personal portfolio website for a data scientist and data engineer. Visitors read a short profile, browse project cards linking to GitHub repositories, see the tech stack and education, and find contact links. Bright sky-blue band with an illustrated energy chart, white project grid, Spanish and English toggle.">
 <meta name="description" content="Portfolio de Alejandro Rodríguez Cervera: data science, data engineering y machine learning con datos públicos españoles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -216,11 +215,11 @@ const P=[
   en:['Spanish electricity market pipeline','ELT pipeline on the Red Eléctrica API, modelled with dbt on DuckDB, tested and orchestrated with Dagster, with a dashboard refreshed daily by GitHub Actions. Zero or negative-price hours went from 3 in 2022 to 954 in 2026.'],
   t:['Python','DuckDB','dbt','Dagster','GitHub Actions','Plotly'],
   demo:[['https://alejandrorodriguezcervera.github.io/ree-energy-pipeline/',{es:'Dashboard en vivo',en:'Live dashboard'}]]},
- {repo:'boe-legal-rag',f:'ml',star:1,ready:1,
+ {repo:'boe-legal-rag',art:'rag-legislacion-boe',f:'ml',star:1,ready:1,
   es:['Asistente RAG sobre el BOE','Responde preguntas de legislación española citando el artículo exacto en vigor. En un benchmark propio de 180 preguntas, trocear por la estructura de la ley y reordenar con un cross-encoder sube el acierto en primera posición del 26 % al 68 % (89 % en el top 5).'],
   en:['RAG assistant over the Spanish BOE','Answers questions on Spanish law citing the exact article in force. On a custom 180-question benchmark, structure-aware chunking plus cross-encoder re-ranking lifts the correct article at rank 1 from 26% to 68% (89% in the top 5).'],
   t:['BM25 + dense','e5 embeddings','Cross-encoder','Ollama','FastAPI','Gradio']},
- {repo:'madrid-central-no2',f:'ds',star:1,ready:1,
+ {repo:'madrid-central-no2',art:'madrid-central-no2',f:'ds',star:1,ready:1,
   es:['¿Redujo Madrid Central la contaminación?','Con 4 millones de lecturas horarias y tres métodos causales (diferencias en diferencias, control sintético y un contrafactual con gradient boosting), el NO2 dentro de la zona bajó en torno a un 15 %, sin desplazamiento al borde.'],
   en:['Did Madrid Central cut air pollution?','Using 4 million hourly readings and three causal methods (difference-in-differences, synthetic control and a gradient-boosting counterfactual), NO2 inside the zone fell by about 15%, with no displacement to its edge.'],
   t:['pandas','statsmodels','Causal inference','scikit-learn','GitHub Actions']},
@@ -233,28 +232,28 @@ const P=[
   en:['Madrid NO2 forecasting with MLOps','Every night it forecasts tomorrow\u2019s hourly NO2 at 23 stations, scores yesterday against measurements and retrains weekly behind a quality gate. MAE 7.0 µg/m³ over 2026, 34% lower error than the best baseline.'],
   t:['LightGBM','MLflow','FastAPI','Docker','GitHub Actions'],
   demo:[['https://alejandrorodriguezcervera.github.io/madrid-air-quality-forecast/',{es:'Dashboard en vivo',en:'Live dashboard'}]]},
- {repo:'nlp-transformers-finetuning',f:'ml',ready:1,
+ {repo:'nlp-transformers-finetuning',art:'fine-tuning-transformers',f:'ml',ready:1,
   es:['Fine-tuning de transformers: de DeBERTa a QLoRA en un LLM de 7B','DeBERTa-v3 para inferencia textual (MNLI, 0,91 de accuracy) y QA extractiva (SQuAD), y Qwen2.5-7B con QLoRA en una GPU T4 gratuita, con decodificación restringida para que no invente respuestas.'],
   en:['Fine-tuning transformers: from DeBERTa to QLoRA on a 7B LLM','DeBERTa-v3 for natural language inference (MNLI, 0.91 accuracy) and extractive QA (SQuAD), and Qwen2.5-7B with QLoRA on a free T4 GPU, using constrained decoding so it cannot hallucinate answers.'],
   t:['PyTorch','Transformers','PEFT / QLoRA','Hugging Face']},
- {repo:'nyc-taxi-tips-spatial-pyspark',f:'de',ready:1,
+ {repo:'nyc-taxi-tips-spatial-pyspark',art:'propinas-taxi-nueva-york',f:'de',ready:1,
   es:['¿Se dan menos propinas en los barrios pobres de Nueva York?','Pipeline en PySpark sobre Databricks con 12,7 millones de viajes de taxi y un join espacial punto en polígono con los 59 distritos de la ciudad. Por viaje no hay relación; por distrito aparece r ≈ −0,33, una falacia ecológica.'],
   en:['Do New Yorkers tip less in poorer neighbourhoods?','PySpark pipeline on Databricks over 12.7M taxi trips with a point-in-polygon spatial join to the city\u2019s 59 districts. No link at trip level; r ≈ −0.33 by district, an ecological fallacy.'],
   t:['PySpark','Databricks','Spatial SQL','GeoPandas','Folium'],
   demo:[['maps/districts_poverty.html',{es:'Mapa de pobreza',en:'Poverty map'}],['maps/pickups_inliers_outliers.html',{es:'Mapa de recogidas',en:'Pickups map'}]]},
- {repo:'telecom-churn-svm-ensembles',f:'ds',ready:1,
+ {repo:'telecom-churn-svm-ensembles',art:'telecom-churn',f:'ds',ready:1,
   es:['Abandono de clientes de telecomunicaciones','Detecté que el 62 % de las filas eran duplicados que inflaban las métricas. Con validación sin fugas, un stacking de SVM, random forest y KNN llega a ROC-AUC 0,914 y F1 0,81 en test.'],
   en:['Telecom customer churn','Found that 62% of the rows were duplicates inflating every metric. With leak-free validation, a stacking of SVM, random forest and KNN reaches 0.914 ROC-AUC and 0.81 F1 on test.'],
   t:['scikit-learn','SVM','Bagging','Stacking']},
- {repo:'Habitabilidad-en-Exoplanetas-NASA-',f:'an',ready:1,
+ {repo:'Habitabilidad-en-Exoplanetas-NASA-',art:'exoplanetas-habitables',f:'an',ready:1,
   es:['Habitabilidad de exoplanetas de la NASA','Análisis del catálogo de exoplanetas de la NASA en busca de candidatos habitables.'],
   en:['NASA exoplanet habitability','Analysis of NASA\u2019s exoplanet catalogue looking for habitable candidates.'],
   t:['Python','pandas','Matplotlib']},
- {repo:'ArteVidaCultura-SQL',f:'an',ready:1,
+ {repo:'ArteVidaCultura-SQL',art:'base-datos-eventos',f:'an',ready:1,
   es:['Base de datos de eventos culturales','Base de datos MySQL con diseño entidad-relación documentado en LaTeX, triggers, vistas y consultas de análisis.'],
   en:['Cultural events database','MySQL database with an entity-relationship design documented in LaTeX, triggers, views and analytical queries.'],
   t:['MySQL','SQL','LaTeX']},
- {repo:'Analisis_Juegos_de_Mesa',f:'an',ready:1,
+ {repo:'Analisis_Juegos_de_Mesa',art:'juegos-de-mesa',f:'an',ready:1,
   es:['Ranking de juegos de mesa de BoardGameGeek','Análisis del ranking de BoardGameGeek con Python y MongoDB como base de datos.'],
   en:['BoardGameGeek ranking analysis','Analysis of the BoardGameGeek ranking with Python, using MongoDB for storage.'],
   t:['Python','MongoDB']}
@@ -272,6 +271,7 @@ const card=p=>`<article class="card${p.star?' star':''}" data-f="${p.f}">
  <h3>${bi({es:p.es[0],en:p.en[0]})}</h3>
  <p>${bi({es:p.es[1],en:p.en[1]})}</p>
  <ul class="tags">${p.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ ${p.art?`<a class="go" href="articulos/${p.art}/">${bi({es:'Leer el artículo',en:'Read the article (in Spanish)'})} →</a>`:''}
  ${(p.demo||[]).map(([u,l])=>`<a class="go" href="${esc(u)}" rel="noopener">${bi(l)} ↗</a>`).join('')}
  ${p.ready?`<a class="go" href="${GH+encodeURIComponent(p.repo)}" rel="noopener">${bi({es:'Ver repositorio',en:'View repository'})} →</a>`:`<span class="go off">${bi({es:'Repositorio en preparación',en:'Repository coming soon'})}</span>`}
 </article>`;

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seis veces más juegos de mesa que en 2000, y la nota apenas se mueve · Alejandro Rodríguez Cervera</title>
+<meta name="description" content="Análisis de 175.196 títulos de BoardGameGeek con MongoDB: evolución de publicaciones, presencia en el top 1000 y distribución de valoraciones.">
+<meta property="og:title" content="Seis veces más juegos de mesa que en 2000, y la nota apenas se mueve">
+<meta property="og:description" content="Análisis de 175.196 títulos de BoardGameGeek con MongoDB: evolución de publicaciones, presencia en el top 1000 y distribución de valoraciones.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../articulo.css">
+</head>
+<body>
+<nav><div><b><a href="../../">Alejandro Rodríguez</a></b><a href="../../#proyectos">Proyectos</a></div></nav>
+<main>
+<header>
+<h1 class="w">Seis veces más juegos de mesa que en 2000, y la nota apenas se mueve</h1>
+<p class="by">Alejandro Rodríguez Cervera · Abril de 2026 · MongoDB, PyMongo, pandas</p>
+<div class="lk"><a href="https://github.com/AlejandroRodriguezCervera/Analisis_Juegos_de_Mesa" rel="noopener">Código en GitHub</a><a href="https://github.com/AlejandroRodriguezCervera/Analisis_Juegos_de_Mesa/blob/main/Tarea_Final_BoardGames.ipynb" rel="noopener">Notebook</a></div>
+</header>
+<div class="sum">
+<h2>Resumen</h2>
+<p>Analizo con MongoDB el volcado de BoardGameGeek, con 175.196 títulos, para ver cómo ha crecido la afición y si los juegos nuevos convencen a la comunidad. Las publicaciones anuales pasaron de 1.490 en 2000 a 8.946 en 2025. Los juegos aparecidos desde 2015 ocupan el 64 % de los mil primeros puestos y la estrategia es la categoría más presente. La nota media por año sube muy poco, y buena parte de esa estabilidad se debe a la propia fórmula de puntuación.</p>
+<dl class="kpi"><div><dt>títulos en el catálogo</dt><dd>175.196</dd></div><div><dt>publicaciones en 2025 frente a 2000</dt><dd>×6</dd></div><div><dt>del top 1000 es de 2015 o posterior</dt><dd>64 %</dd></div><div><dt>juegos con una nota de 8 o más</dt><dd>26</dd></div></dl>
+</div>
+<article>
+<section id="introduccion">
+<h2>1. Introducción</h2>
+<p>El sector de los juegos de mesa publica cada año miles de títulos. La pregunta es si ese crecimiento diluye la calidad o si los juegos recientes logran hacerse un sitio entre los mejor valorados. BoardGameGeek, la mayor base de datos de la afición, permite responder con las valoraciones de sus usuarios.</p>
+</section>
+<section id="datos">
+<h2>2. Datos</h2>
+<p>El <a href="https://boardgamegeek.com/data_dumps/bg_ranks" rel="noopener">volcado de rankings</a> incluye año de publicación, número de votos, nota media, nota bayesiana y posición en el ranking general y en ocho categorías. De los 175.196 registros, 38.370 son expansiones y 42.269 tienen nota bayesiana.</p>
+<p>La nota bayesiana parte de un valor cercano a 5,5 y solo se aleja de él cuando un juego acumula votos. Evita que un título con tres votos de 10 lidere la lista.</p>
+</section>
+<section id="metodo">
+<h2>3. Método</h2>
+<p>Los datos se cargan en MongoDB y se resumen con su framework de agregación. Por ejemplo, para contar cuántos juegos del top 1000 salieron cada año:</p>
+<pre><code>db.BoardGameGeek.aggregate([
+  { $match: { rank: { $gte: 1, $lte: 1000 } } },
+  { $group: { _id: "$yearpublished", juegos: { $sum: 1 } } },
+  { $sort:  { _id: 1 } }
+])</code></pre>
+<p>Para esta página he recalculado las cifras con el mismo volcado y coinciden con las del notebook.</p>
+</section>
+<section id="resultados">
+<h2>4. Resultados</h2>
+<figure id="f1"><figcaption><b>Figura 1.</b> Títulos publicados cada año, expansiones incluidas. Tras un bache entre 2020 y 2022, 2025 marca el máximo.</figcaption></figure><figure id="f2"><figcaption><b>Figura 2.</b> Año de publicación de los juegos del top 1000. El pico está en 2019. Los más recientes aún están acumulando votos.</figcaption></figure><p>Los juegos nuevos entran en el ranking con normalidad: 639 de los mil primeros salieron entre 2015 y 2025. La caída desde 2023 no indica peores juegos, porque la nota bayesiana tarda en subir.</p><figure id="f3"><figcaption><b>Figura 3.</b> Juegos del top 1000 presentes en cada ranking temático. Suman 1.223 porque algunos figuran en más de uno.</figcaption></figure><figure id="f4"><figcaption><b>Figura 4.</b> Nota bayesiana media según el año de publicación. El eje no empieza en cero para que se aprecie el cambio, que es de menos de dos décimas en cincuenta años.</figcaption></figure><figure id="f5"><figcaption><b>Figura 5.</b> Distribución de la nota bayesiana. Dos de cada tres juegos están entre 5,4 y 5,6, el valor de partida de la fórmula.</figcaption></figure><p>Solo 603 juegos llegan a 7, 26 llegan a 8 y ninguno alcanza el 9. El primero de la lista, Brass: Birmingham, tiene un 8,39.</p>
+</section>
+<section id="discusion">
+<h2>5. Discusión y limitaciones</h2>
+<ul>
+<li><b>La estabilidad es en parte artificial.</b> Como la mayoría de los juegos tiene pocos votos, su nota bayesiana se queda cerca de 5,5. La media por año refleja sobre todo esa fórmula, y no permite concluir por sí sola que la calidad se mantenga.</li>
+<li><b>Sesgo de catálogo.</b> Los juegos antiguos menos conocidos tienen menos probabilidad de estar registrados, lo que exagera el crecimiento.</li>
+<li><b>Una comunidad concreta.</b> Los votos son de aficionados muy implicados, con preferencia por la estrategia.</li>
+</ul>
+</section>
+<section id="conclusiones">
+<h2>6. Conclusiones</h2>
+<p>La oferta se ha multiplicado y los juegos recientes dominan los primeros puestos, así que más cantidad no ha impedido que aparezcan títulos muy valorados. Medir si el juego medio es mejor o peor requiere otra métrica, como la nota sin corregir en juegos con un mínimo de votos.</p>
+</section>
+<section id="referencias">
+<h2>Referencias</h2>
+<ul class="ref"><li>BoardGameGeek. <a href="https://boardgamegeek.com/data_dumps/bg_ranks" rel="noopener">Volcado de datos del ranking</a>.</li><li>MongoDB. <a href="https://www.mongodb.com/docs/manual/core/aggregation-pipeline/" rel="noopener">Aggregation pipeline</a>.</li></ul>
+</section>
+</article>
+<aside><ol><li><a href="#introduccion">1. Introducción</a></li><li><a href="#datos">2. Datos</a></li><li><a href="#metodo">3. Método</a></li><li><a href="#resultados">4. Resultados</a></li><li><a href="#discusion">5. Discusión y limitaciones</a></li><li><a href="#conclusiones">6. Conclusiones</a></li><li><a href="#referencias">Referencias</a></li></ol></aside>
+</main>
+<footer><div><span>© 2026 Alejandro Rodríguez Cervera</span><a href="../../#proyectos">Ver todos los proyectos</a></div></footer>
+<script src="../graficos.js"></script>
+<script>
+grafico('f1', {"tipo":"columnas","titulo":"Juegos publicados por año","dec":0,"que":"juegos","cada":5,"x":[1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"y":[632,547,617,567,617,660,672,636,806,845,952,978,1011,916,960,1005,964,1044,930,1004,1102,1053,1075,1273,1361,1490,1595,1865,2011,2356,2853,2828,3013,3139,3526,3624,4028,4428,4690,5456,6060,6490,6838,7371,7944,7502,7358,7371,7770,8045,8946]});
+grafico('f2', {"tipo":"columnas","titulo":"Juegos del top 1000 por año de publicación","dec":0,"que":"juegos en el top 1000","cada":5,"x":[1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"y":[0,0,0,0,1,2,1,1,0,1,1,2,0,0,2,1,1,1,1,3,5,1,3,2,11,6,2,7,7,18,18,15,21,11,29,24,37,38,33,48,63,63,64,74,79,55,64,68,45,42,22]});
+grafico('f3', {"tipo":"barras","titulo":"Categorías con más presencia en el top 1000","nf":"Categoría","dec":0,"series":[["Juegos","azul"]],"filas":[{"n":"Estrategia","v":[584]},{"n":"Familiares","v":[273]},{"n":"Temáticos","v":[199]},{"n":"Fiesta","v":[54]},{"n":"Wargames","v":[54]},{"n":"Abstractos","v":[34]},{"n":"Personalizables","v":[23]},{"n":"Infantiles","v":[2]}]});
+grafico('f4', {"tipo":"lineas","titulo":"Nota bayesiana media por año","nf":"Año","x":[1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"min":5.4,"max":5.8,"dec":2,"dejes":1,"series":[{"n":"Nota media","c":"azul","y":[5.53,5.555,5.582,5.534,5.579,5.57,5.562,5.555,5.563,5.555,5.582,5.598,5.566,5.563,5.576,5.571,5.584,5.582,5.568,5.586,5.607,5.575,5.604,5.596,5.639,5.608,5.606,5.616,5.62,5.646,5.654,5.64,5.66,5.66,5.678,5.678,5.698,5.693,5.694,5.683,5.692,5.688,5.707,5.702,5.704,5.708,5.71,5.705,5.688,5.677,5.64]}],ex:x=>x%10===0?x:''});
+grafico('f5', {"tipo":"columnas","titulo":"Juegos según su nota bayesiana","nf":"Nota","dec":0,"que":"juegos","ejeX":"Nota (inicio del tramo de 0,2)","x":["4,8","5,0","5,2","5,4","5,6","5,8","6,0","6,2","6,4","6,6","6,8","7,0","7,2","7,4","7,6","7,8","8,0","8,2","8,4"],"y":[9,30,181,28083,7321,2399,1320,886,659,432,327,235,156,90,63,33,17,7,2]});
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscar en la ley: la estructura del texto importa más que el modelo · Alejandro Rodríguez Cervera</title>
+<meta name="description" content="Evaluación de un asistente RAG sobre legislación española: troceado, búsqueda léxica, semántica e híbrida, y reordenación con cross-encoder en 180 preguntas.">
+<meta property="og:title" content="Buscar en la ley: la estructura del texto importa más que el modelo">
+<meta property="og:description" content="Evaluación de un asistente RAG sobre legislación española: troceado, búsqueda léxica, semántica e híbrida, y reordenación con cross-encoder en 180 preguntas.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../articulo.css">
+</head>
+<body>
+<nav><div><b><a href="../../">Alejandro Rodríguez</a></b><a href="../../#proyectos">Proyectos</a></div></nav>
+<main>
+<header>
+<h1 class="w">Buscar en la ley: la estructura del texto importa más que el modelo</h1>
+<p class="by">Alejandro Rodríguez Cervera · Diciembre de 2026 · BM25, e5, cross-encoder, FastAPI</p>
+<div class="lk"><a href="https://github.com/AlejandroRodriguezCervera/boe-legal-rag" rel="noopener">Código en GitHub</a><a href="https://github.com/AlejandroRodriguezCervera/boe-legal-rag/blob/main/eval/questions.jsonl" rel="noopener">Preguntas de evaluación</a></div>
+</header>
+<div class="sum">
+<h2>Resumen</h2>
+<p>Un asistente que responde sobre leyes tiene que encontrar primero el artículo correcto. Construyo un buscador sobre 12 leyes consolidadas del BOE (2.394 artículos) y mido 18 configuraciones con 180 preguntas redactadas como las haría alguien sin formación jurídica. Trocear los textos por artículos en lugar de por tamaño fijo es la mejora más grande. Con búsqueda híbrida, eso y un modelo de reordenación llevan el acierto en primera posición del 26 % al 68 %. El artículo correcto aparece entre los cinco primeros en el 89 % de las preguntas.</p>
+<dl class="kpi"><div><dt>de aciertos en primera posición, frente al 26 % de partida</dt><dd>68 %</dd></div><div><dt>con el artículo correcto entre los 5 primeros</dt><dd>89 %</dd></div><div><dt>artículos de 12 leyes en vigor</dt><dd>2.394</dd></div><div><dt>configuraciones comparadas</dt><dd>18</dd></div></dl>
+</div>
+<article>
+<section id="introduccion">
+<h2>1. Introducción</h2>
+<p>En una consulta legal, una respuesta fluida pero equivocada es peor que no responder. Los sistemas RAG reducen ese riesgo al apoyarse en textos recuperados, pero solo si la búsqueda acierta. Este trabajo se centra en esa primera parte: qué decisiones de diseño hacen que el artículo correcto llegue arriba en la lista.</p>
+</section>
+<section id="datos">
+<h2>2. Datos</h2>
+<p>Los textos se descargan de la <a href="https://www.boe.es/datosabiertos/api/api.php" rel="noopener">API de datos abiertos del BOE</a> en su versión consolidada y en vigor. Cubren Constitución, trabajo, Seguridad Social, alquiler, comunidades de vecinos, consumo, procedimiento administrativo, protección de datos, impuestos y tráfico.</p>
+<p>Cada una de las 180 preguntas tiene un artículo de referencia y evita a propósito las palabras de la ley. Un ejemplo: «¿Cuántos días de vacaciones pagadas me corresponden como mínimo al año?» apunta al artículo 38 del Estatuto de los Trabajadores. Las etiquetas se redactaron con ayuda de un modelo de lenguaje y se verificaron de forma automática contra el texto legal, lo que destapó 20 artículos mal asignados en el primer borrador.</p>
+</section>
+<section id="metodo">
+<h2>3. Método</h2>
+<p>Se combinan tres decisiones:</p>
+<ol>
+<li><b>Troceado.</b> Fragmentos fijos de 1.000 caracteres, o un fragmento por artículo con un máximo de 800 o 1.500 caracteres y encabezado con su ley, título y capítulo.</li>
+<li><b>Búsqueda.</b> Léxica con BM25, semántica con <code>multilingual-e5-small</code>, o híbrida uniendo ambas listas con Reciprocal Rank Fusion.</li>
+<li><b>Reordenación.</b> Opcionalmente, un cross-encoder multilingüe vuelve a puntuar los 30 primeros resultados.</li>
+</ol>
+<p>La métrica principal es el MRR@10, que vale 1 si el artículo correcto sale siempre primero y baja cuanto más abajo aparece.</p>
+</section>
+<section id="resultados">
+<h2>4. Resultados</h2>
+<figure id="f1"><figcaption><b>Figura 1.</b> MRR@10 de las 18 configuraciones. Con fragmentos fijos, ninguna combinación llega a 0,47. Con fragmentos por artículo y reordenación, todas superan 0,67.</figcaption></figure><p>El troceado por artículos sube el MRR entre 0,16 y 0,33 según el tipo de búsqueda. El tamaño máximo apenas cambia el resultado una vez que se reordena.</p><div class="tab "><table><caption><b>Tabla 1.</b> De la configuración de partida a la mejor. La elegida por defecto es la híbrida.</caption><thead><tr><th scope="col">Configuración</th><th scope="col">Acierto en 1.ª posición</th><th scope="col">Entre los 5 primeros</th><th scope="col">MRR@10</th></tr></thead><tbody><tr><td>Fragmentos fijos, híbrida</td><td>26 %</td><td>61 %</td><td>0,41</td></tr><tr><td>Por artículo, híbrida</td><td>52 %</td><td>78 %</td><td>0,63</td></tr><tr class=hi><td>Por artículo, híbrida y reordenación</td><td>68 %</td><td>89 %</td><td>0,77</td></tr><tr><td>Por artículo, semántica y reordenación</td><td>71 %</td><td>91 %</td><td>0,79</td></tr></tbody></table></div><p>Con reordenación, la búsqueda semántica queda ligeramente por delante de la híbrida (0,79 frente a 0,77), una diferencia dentro del margen de error. Se mantiene la híbrida porque las preguntas de la evaluación evitan los términos legales, mientras que en un uso real es habitual escribir «artículo 36 LAU».</p><figure id="f2"><figcaption><b>Figura 2.</b> Acierto en primera posición por ley con la mejor configuración. Hay entre 6 y 30 preguntas por ley, así que las diferencias son orientativas.</figcaption></figure><p>La ley de la Seguridad Social es la más difícil. Contiene muchos artículos casi iguales sobre cuantía, duración y requisitos de prestaciones distintas.</p>
+</section>
+<section id="discusion">
+<h2>5. Discusión y limitaciones</h2>
+<ul>
+<li><b>Coste de reordenar.</b> Añade entre 1 y 2 segundos por consulta en CPU, frente a unos 2 milisegundos como mucho de la búsqueda inicial, sin contar la codificación de la pregunta.</li>
+<li><b>Un solo artículo por pregunta.</b> Algunas preguntas se responden también con otro artículo, lo que penaliza a todos los sistemas por igual.</li>
+<li><b>Alcance.</b> Estos resultados miden la búsqueda. La calidad de las respuestas redactadas por un modelo de lenguaje todavía no está incluida.</li>
+</ul>
+</section>
+<section id="conclusiones">
+<h2>6. Conclusiones</h2>
+<p>Respetar la estructura de la ley rinde más que cambiar de buscador, y un cross-encoder pequeño aporta el segundo salto. Ambas mejoras funcionan en CPU y con modelos abiertos. La lección se extiende a cualquier documento con una jerarquía clara, como contratos, normativas internas o manuales técnicos.</p>
+<p class="ref">Proyecto educativo. No constituye asesoramiento legal.</p>
+</section>
+<section id="referencias">
+<h2>Referencias</h2>
+<ul class="ref"><li>Cormack, G., Clarke, C. y Büttcher, S. (2009). <a href="https://doi.org/10.1145/1571941.1572114" rel="noopener">Reciprocal Rank Fusion</a>. <i>SIGIR</i>.</li><li>Wang, L. et al. (2024). <a href="https://arxiv.org/abs/2402.05672" rel="noopener">Multilingual E5 Text Embeddings</a>.</li><li>Agencia Estatal BOE. <a href="https://www.boe.es/datosabiertos/api/api.php" rel="noopener">API de datos abiertos</a>.</li></ul>
+</section>
+</article>
+<aside><ol><li><a href="#introduccion">1. Introducción</a></li><li><a href="#datos">2. Datos</a></li><li><a href="#metodo">3. Método</a></li><li><a href="#resultados">4. Resultados</a></li><li><a href="#discusion">5. Discusión y limitaciones</a></li><li><a href="#conclusiones">6. Conclusiones</a></li><li><a href="#referencias">Referencias</a></li></ol></aside>
+</main>
+<footer><div><span>© 2026 Alejandro Rodríguez Cervera</span><a href="../../#proyectos">Ver todos los proyectos</a></div></footer>
+<script src="../graficos.js"></script>
+<script>
+grafico('f1', {"tipo":"barras","titulo":"Calidad de la búsqueda según el troceado","nf":"Búsqueda","dec":2,"max":1,"series":[["Fragmento fijo, 1.000","gris"],["Por artículo, 800","verde"],["Por artículo, 1.500","azul"]],"filas":[{"n":"BM25","v":[0.306,0.465,0.483]},{"n":"Híbrida","v":[0.406,0.632,0.632]},{"n":"Semántica","v":[0.451,0.737,0.672]},{"n":"BM25 + reordenación","v":[0.432,0.678,0.699]},{"n":"Híbrida + reordenación","v":[0.454,0.768,0.772]},{"n":"Semántica + reordenación","v":[0.463,0.778,0.792]}]});
+grafico('f2', {"tipo":"barras","titulo":"Acierto en primera posición por ley","nf":"Ley","dec":0,"uni":" %","max":100,"series":[["Acierto","azul"]],"filas":[{"n":"Seguridad Social","v":[44],"t":"16 preguntas"},{"n":"Régimen Jurídico del Sector Público","v":[50],"t":"6 preguntas"},{"n":"Consumidores","v":[55],"t":"11 preguntas"},{"n":"Arrendamientos Urbanos","v":[62],"t":"16 preguntas"},{"n":"Protección de Datos","v":[67],"t":"12 preguntas"},{"n":"IRPF","v":[67],"t":"12 preguntas"},{"n":"Procedimiento Administrativo","v":[71],"t":"17 preguntas"},{"n":"Estatuto de los Trabajadores","v":[80],"t":"30 preguntas"},{"n":"Tráfico","v":[80],"t":"10 preguntas"},{"n":"Constitución","v":[82],"t":"28 preguntas"},{"n":"General Tributaria","v":[83],"t":"12 preguntas"},{"n":"Propiedad Horizontal","v":[90],"t":"10 preguntas"}]});
+</script>
+</body>
+</html>

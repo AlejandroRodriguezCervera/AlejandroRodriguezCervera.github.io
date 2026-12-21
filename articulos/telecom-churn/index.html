@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los duplicados ocultos cambian un modelo de abandono de clientes · Alejandro Rodríguez Cervera</title>
+<meta name="description" content="Predicción de abandono en telecomunicaciones con SVM, bagging y stacking, validación sin fugas y selección de umbral sin tocar el test.">
+<meta property="og:title" content="Los duplicados ocultos cambian un modelo de abandono de clientes">
+<meta property="og:description" content="Predicción de abandono en telecomunicaciones con SVM, bagging y stacking, validación sin fugas y selección de umbral sin tocar el test.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../articulo.css">
+</head>
+<body>
+<nav><div><b><a href="../../">Alejandro Rodríguez</a></b><a href="../../#proyectos">Proyectos</a></div></nav>
+<main>
+<header>
+<h1 class="w">Los duplicados ocultos cambian un modelo de abandono de clientes</h1>
+<p class="by">Alejandro Rodríguez Cervera · Diciembre de 2026 · scikit-learn, pandas</p>
+<div class="lk"><a href="https://github.com/AlejandroRodriguezCervera/telecom-churn-svm-ensembles" rel="noopener">Código en GitHub</a><a href="https://github.com/AlejandroRodriguezCervera/telecom-churn-svm-ensembles/blob/main/notebooks/churn_svm_ensembles.ipynb" rel="noopener">Notebook</a></div>
+</header>
+<div class="sum">
+<h2>Resumen</h2>
+<p>El objetivo es anticipar qué clientes de una operadora se darán de baja. El fichero original tiene 9.200 filas y un reparto perfecto entre quienes se van y quienes se quedan, pero solo 3.538 filas son únicas. El resto son copias exactas, sobre todo de clientes que se van. Tras eliminarlas, la tasa real es del 20 %. Comparo cuatro modelos con todo el preprocesado dentro de la validación cruzada. El mejor, un stacking de SVM, random forest y KNN, alcanza un ROC-AUC de 0,914 en 1.062 clientes no vistos y, con el umbral ajustado, detecta al 81 % de los que se van con un 82 % de precisión.</p>
+<dl class="kpi"><div><dt>de las filas eran copias exactas</dt><dd>62 %</dd></div><div><dt>ROC-AUC del stacking en test</dt><dd>0,914</dd></div><div><dt>F1 en test con umbral 0,60</dt><dd>0,814</dd></div><div><dt>clientes que se iban, detectados</dt><dd>171 de 212</dd></div></dl>
+</div>
+<article>
+<section id="introduccion">
+<h2>1. Introducción</h2>
+<p>Retener a un cliente suele costar menos que captar otro, siempre que se sepa a quién llamar. Un modelo de abandono ordena la cartera por riesgo para concentrar ahí las campañas. Su valor depende de que las métricas sean creíbles, y eso empieza por los datos.</p>
+</section>
+<section id="datos">
+<h2>2. Datos</h2>
+<p>El conjunto es una versión modificada del <a href="https://modeldata.tidymodels.org/reference/mlc_churn.html" rel="noopener">dataset público de abandono de MLC++</a>, con 20 variables sobre antigüedad, planes contratados, minutos, llamadas y contactos con atención al cliente.</p>
+<p>Los datos parecían equilibrados, con 4.600 clientes en cada clase. Al buscar filas idénticas aparece el problema: las 4.600 bajas son en realidad 706 clientes repetidos una y otra vez, y las 4.600 permanencias son 2.832. Si las copias se quedan, un mismo cliente acaba en entrenamiento y en test, y cualquier modelo parece mejor de lo que es.</p><figure id="f1"><figcaption><b>Figura 1.</b> Filas del fichero antes y después de eliminar copias exactas. La tasa de abandono pasa del 50 % al 19,95 %.</figcaption></figure><p>También se eliminan el teléfono, que es un identificador, y cuatro variables de coste que son una función exacta de los minutos. Quedan 12 variables. Hay menos de un 1 % de valores perdidos por columna y no guardan relación con el abandono.</p><figure id="f2"><figcaption><b>Figura 2.</b> Tasa de abandono según las llamadas a atención al cliente, sobre los 3.538 clientes únicos (media: 20 %). A partir de la cuarta llamada el riesgo se multiplica por más de tres. El último grupo reúne solo 14 clientes.</figcaption></figure>
+</section>
+<section id="metodo">
+<h2>3. Método</h2>
+<ul>
+<li><b>Partición.</b> 70 % para entrenar (2.476 clientes) y 30 % para el test final (1.062), con la misma proporción de abandono.</li>
+<li><b>Sin fugas.</b> La imputación y el escalado viven dentro de cada <code>Pipeline</code>, así que en cada pliegue se aprenden solo con sus datos de entrenamiento.</li>
+<li><b>Modelos.</b> SVM lineal, SVM con kernel RBF, bagging de 30 SVM y un stacking de SVM, random forest y KNN con una regresión logística encima. Los hiperparámetros se eligen por AUC en validación cruzada de cinco pliegues.</li>
+<li><b>Desequilibrio.</b> Se compensa con pesos de clase en los SVM, el random forest y la regresión logística, sin duplicar filas.</li>
+<li><b>Umbral.</b> Se escoge con predicciones fuera de pliegue del entrenamiento. El test no interviene.</li>
+</ul>
+</section>
+<section id="resultados">
+<h2>4. Resultados</h2>
+<div class="tab "><table><caption><b>Tabla 1.</b> Rendimiento en el test (1.062 clientes, 212 abandonos) con el umbral por defecto de 0,50.</caption><thead><tr><th scope="col">Modelo</th><th scope="col">Exactitud</th><th scope="col">Precisión</th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">ROC-AUC</th><th scope="col">PR-AUC</th></tr></thead><tbody><tr><td>SVM lineal</td><td>0,793</td><td>0,488</td><td>0,783</td><td>0,601</td><td>0,836</td><td>0,533</td></tr><tr><td>SVM RBF</td><td>0,877</td><td>0,648</td><td>0,835</td><td>0,730</td><td>0,897</td><td>0,760</td></tr><tr><td>Bagging de SVM</td><td>0,882</td><td>0,788</td><td>0,561</td><td>0,656</td><td>0,896</td><td>0,761</td></tr><tr class=hi><td>Stacking</td><td>0,913</td><td>0,759</td><td>0,830</td><td>0,793</td><td>0,914</td><td>0,864</td></tr></tbody></table></div><p>Como referencia, decir que nadie se va acertaría el 80 % de las veces. Por eso la exactitud engaña aquí: el SVM lineal queda por debajo de esa cifra y aun así detecta a la mayoría de los abandonos.</p><figure id="f3"><figcaption><b>Figura 3.</b> ROC-AUC y PR-AUC en test. El salto del kernel lineal al RBF indica que el problema no es lineal. El stacking destaca sobre todo en PR-AUC, la métrica más informativa cuando hay pocos positivos.</figcaption></figure><p>El stacking gana porque sus modelos base se equivocan en clientes distintos: la correlación media entre sus errores fuera de pliegue es de 0,50.</p><h3>El umbral también es una decisión</h3><figure id="f4"><figcaption><b>Figura 4.</b> Precisión, recall y F1 según el umbral, con predicciones fuera de pliegue del entrenamiento. El F1 es máximo en 0,60.</figcaption></figure><div class="tab "><table><caption><b>Tabla 2.</b> Efecto de fijar el umbral en 0,60, medido en test.</caption><thead><tr><th scope="col">Umbral</th><th scope="col">Precisión</th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">Falsas alarmas</th><th scope="col">Abandonos perdidos</th></tr></thead><tbody><tr><td>0,50</td><td>0,759</td><td>0,830</td><td>0,793</td><td>56</td><td>36</td></tr><tr class=hi><td>0,60</td><td>0,822</td><td>0,807</td><td>0,814</td><td>37</td><td>41</td></tr></tbody></table></div><p>Subir el umbral ahorra 19 llamadas innecesarias a cambio de perder 5 abandonos más. Qué punto conviene depende de lo que cueste cada error.</p><figure id="f5"><figcaption><b>Figura 5.</b> Cuánto cae el ROC-AUC del stacking al desordenar cada variable en el test (20 repeticiones). Se omiten cuatro variables con efecto prácticamente nulo.</figcaption></figure>
+</section>
+<section id="discusion">
+<h2>5. Discusión y limitaciones</h2>
+<p>Los abandonos que el modelo no detecta se parecen a los clientes fieles: gastan pocos minutos diurnos (177 de media, frente a 214 en los detectados) y llaman poco a atención al cliente (1,3 veces frente a 2,3). Son bajas silenciosas que estas variables no pueden anticipar.</p>
+<ul>
+<li>Los resultados vienen de una única partición. Una validación cruzada anidada daría una idea mejor de su variabilidad.</li>
+<li>No hay evolución temporal del consumo, que suele ser de lo más predictivo en un caso real.</li>
+<li>Se desconoce cómo y cuándo se recogieron los datos.</li>
+</ul>
+</section>
+<section id="conclusiones">
+<h2>6. Conclusiones</h2>
+<p>La decisión con más impacto no fue el modelo, sino comprobar los duplicados antes de dividir los datos. Con una evaluación limpia, combinar tres familias de modelos mejora con claridad al mejor SVM individual, y ajustar el umbral añade otros dos puntos de F1 sin entrenar nada nuevo.</p>
+</section>
+<section id="referencias">
+<h2>Referencias</h2>
+<ul class="ref"><li>Wolpert, D. H. (1992). <a href="https://doi.org/10.1016/S0893-6080(05)80023-1" rel="noopener">Stacked generalization</a>. <i>Neural Networks</i>.</li><li><a href="https://modeldata.tidymodels.org/reference/mlc_churn.html" rel="noopener">mlc_churn</a>, paquete modeldata de R.</li><li><a href="https://scikit-learn.org/stable/common_pitfalls.html" rel="noopener">Documentación de scikit-learn sobre fugas de datos</a>.</li></ul>
+</section>
+</article>
+<aside><ol><li><a href="#introduccion">1. Introducción</a></li><li><a href="#datos">2. Datos</a></li><li><a href="#metodo">3. Método</a></li><li><a href="#resultados">4. Resultados</a></li><li><a href="#discusion">5. Discusión y limitaciones</a></li><li><a href="#conclusiones">6. Conclusiones</a></li><li><a href="#referencias">Referencias</a></li></ol></aside>
+</main>
+<footer><div><span>© 2026 Alejandro Rodríguez Cervera</span><a href="../../#proyectos">Ver todos los proyectos</a></div></footer>
+<script src="../graficos.js"></script>
+<script>
+grafico('f1', {"tipo":"barras","titulo":"Clientes en el fichero","nf":"Clase","dec":0,"series":[["Fichero original","gris"],["Sin duplicados","azul"]],"filas":[{"n":"Se queda","v":[4600,2832]},{"n":"Se va","v":[4600,706]}]});
+grafico('f2', {"tipo":"barras","titulo":"Clientes que se van según sus llamadas a atención al cliente","nf":"Llamadas","dec":1,"uni":" %","series":[["Tasa de abandono","azul"]],"filas":[{"n":"0 llamadas","v":[16.5],"t":"734 clientes"},{"n":"1","v":[15.2],"t":"1.244 clientes"},{"n":"2","v":[15.6],"t":"780 clientes"},{"n":"3","v":[16.1],"t":"454 clientes"},{"n":"4","v":[54.7],"t":"203 clientes"},{"n":"5","v":[73.1],"t":"78 clientes"},{"n":"6","v":[74.2],"t":"31 clientes"},{"n":"7 o más","v":[71.4],"t":"14 clientes"}]});
+grafico('f3', {"tipo":"barras","titulo":"Capacidad de discriminación en test","nf":"Modelo","dec":3,"max":1,"series":[["ROC-AUC","azul"],["PR-AUC","naranja"]],"filas":[{"n":"SVM lineal","v":[0.836,0.533]},{"n":"SVM RBF","v":[0.897,0.76]},{"n":"Bagging de SVM","v":[0.896,0.761]},{"n":"Stacking","v":[0.914,0.864]}]});
+grafico('f4', {"tipo":"lineas","titulo":"Elección del umbral de decisión","nf":"Umbral","x":["0,10","0,15","0,20","0,25","0,30","0,35","0,40","0,45","0,50","0,55","0,60","0,65","0,70","0,75","0,80","0,85","0,90"],"min":0,"max":1,"dec":2,"dejes":1,"ejeX":"Umbral de decisión","hitos":[[10,"0,60","start"]],"series":[{"n":"Precisión","c":"naranja","y":[0.1995,0.2351,0.3775,0.4904,0.5804,0.6366,0.6909,0.7331,0.7697,0.8081,0.8509,0.8797,0.8971,0.9223,0.9454,0.9603,0.9871]},{"n":"Recall","c":"verde","y":[1,0.9595,0.9109,0.8826,0.8765,0.8725,0.8644,0.8563,0.8522,0.8441,0.832,0.7996,0.7591,0.7206,0.666,0.587,0.4656]},{"n":"F1","c":"azul","y":[0.3327,0.3777,0.5338,0.6305,0.6984,0.7361,0.768,0.7899,0.8088,0.8257,0.8414,0.8378,0.8224,0.8091,0.7815,0.7286,0.6327]}],nx:x=>'Umbral '+x});
+grafico('f5', {"tipo":"barras","titulo":"Importancia por permutación (caída del ROC-AUC)","nf":"Variable","dec":3,"series":[["Caída del ROC-AUC","azul"]],"filas":[{"n":"Minutos diurnos","v":[0.1814]},{"n":"Llamadas a atención al cliente","v":[0.1388]},{"n":"Plan internacional","v":[0.0706]},{"n":"Minutos de tarde","v":[0.0383]},{"n":"Mensajes de buzón de voz","v":[0.0253]},{"n":"Llamadas internacionales","v":[0.0135]},{"n":"Minutos nocturnos","v":[0.0122]},{"n":"Minutos internacionales","v":[0.0113]}]});
+</script>
+</body>
+</html>

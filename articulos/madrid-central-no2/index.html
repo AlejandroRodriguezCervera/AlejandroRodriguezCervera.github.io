@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Madrid Central redujo el NO₂ en torno a un 15 % dentro de la zona · Alejandro Rodríguez Cervera</title>
+<meta name="description" content="Análisis causal del efecto de Madrid Central sobre el dióxido de nitrógeno con diferencias en diferencias, control sintético y un contrafactual con gradient boosting.">
+<meta property="og:title" content="Madrid Central redujo el NO₂ en torno a un 15 % dentro de la zona">
+<meta property="og:description" content="Análisis causal del efecto de Madrid Central sobre el dióxido de nitrógeno con diferencias en diferencias, control sintético y un contrafactual con gradient boosting.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../articulo.css">
+</head>
+<body>
+<nav><div><b><a href="../../">Alejandro Rodríguez</a></b><a href="../../#proyectos">Proyectos</a></div></nav>
+<main>
+<header>
+<h1 class="w">Madrid Central redujo el NO₂ en torno a un 15 % dentro de la zona</h1>
+<p class="by">Alejandro Rodríguez Cervera · Diciembre de 2026 · pandas, statsmodels, scikit-learn</p>
+<div class="lk"><a href="https://github.com/AlejandroRodriguezCervera/madrid-central-no2" rel="noopener">Código en GitHub</a><a href="https://github.com/AlejandroRodriguezCervera/madrid-central-no2/blob/main/notebooks/walkthrough.ipynb" rel="noopener">Notebook</a></div>
+</header>
+<div class="sum">
+<h2>Resumen</h2>
+<p>Madrid Central restringió el tráfico privado en el centro de la ciudad desde el 30 de noviembre de 2018. Con las lecturas horarias de NO₂ de 24 estaciones municipales entre 2014 y febrero de 2020 estimo cuánto cambió la contaminación en Plaza del Carmen, la única estación dentro de la zona. Tres métodos independientes coinciden en una caída de entre el 14 % y el 18 % respecto a lo que habría ocurrido sin la medida. El efecto fue máximo en los primeros meses de multas (−31 %) y se quedó en torno al −5 % desde julio de 2019. No hay señales de que la contaminación se desplazara al borde.</p>
+<dl class="kpi"><div><dt>de NO₂ dentro de la zona, según tres métodos</dt><dd>14-18 % menos</dd></div><div><dt>entre mediados de marzo y junio de 2019, al empezar las multas</dt><dd>−31 %</dd></div><div><dt>posición de Plaza del Carmen en la prueba de placebo</dt><dd>2.ª de 19</dd></div><div><dt>de lecturas horarias analizadas</dt><dd>4 millones</dd></div></dl>
+</div>
+<article>
+<section id="introduccion">
+<h2>1. Introducción</h2>
+<p>Comparar el NO₂ de antes y después de Madrid Central no basta para saber si la medida funcionó. El viento, la lluvia y las inversiones térmicas mueven la contaminación diaria hasta por un factor de tres, y la renovación del parque de vehículos afecta a toda la ciudad a la vez. La pregunta correcta es qué habría medido Plaza del Carmen si la zona no se hubiera creado.</p>
+<p>El estudio tiene otra dificultad: solo hay una estación dentro del perímetro. Por eso el efecto se estima con tres métodos que construyen ese escenario alternativo de forma distinta, y se somete a varias pruebas de placebo.</p>
+</section>
+<section id="datos">
+<h2>2. Datos</h2>
+<p>El NO₂ horario procede del <a href="https://datos.madrid.es/dataset/201200-0-calidad-aire-horario" rel="noopener">portal de datos abiertos del Ayuntamiento de Madrid</a>, usando solo las horas validadas. La meteorología (temperatura, punto de rocío, presión, viento y lluvia) es la de Barajas en la base ISD de NOAA. El periodo va de enero de 2014 al 29 de febrero de 2020 y se corta ahí para dejar fuera el confinamiento.</p>
+<p>Las estaciones se dividen en tres grupos: Plaza del Carmen, dentro de la zona; cinco estaciones a menos de 3 km de Sol, que sirven para buscar un efecto borde; y las 18 restantes, que actúan como control.</p><figure id="f1"><figcaption><b>Figura 1.</b> Media mensual de NO₂. Las estaciones de control se mantienen en el mismo nivel medio antes y después (36,9 µg/m³), mientras que Plaza del Carmen baja de 45,9 a 39,1 µg/m³.</figcaption></figure>
+</section>
+<section id="metodo">
+<h2>3. Método</h2>
+<p>Todos los modelos trabajan con el logaritmo del NO₂ diario, de modo que los efectos se leen como cambios porcentuales.</p>
+<ol>
+<li><b>Diferencias en diferencias.</b> Se modela la distancia entre Plaza del Carmen y la media de los controles, ajustando por meteorología, día de la semana, mes y festivos. Los errores estándar son de Newey-West con 14 retardos.</li>
+<li><b>Control sintético.</b> Una combinación ponderada de estaciones de control reproduce la serie de Plaza del Carmen antes de la medida. La inferencia repite el ejercicio con cada estación de control como si fuera la tratada.</li>
+<li><b>Contrafactual con gradient boosting.</b> Un modelo entrenado solo con días previos predice Plaza del Carmen a partir del resto de estaciones, el tiempo y el calendario. Se valida con 12 fechas ficticias en 2016 y 2017.</li>
+</ol>
+</section>
+<section id="resultados">
+<h2>4. Resultados</h2>
+<h3>Los tres métodos coinciden</h3><div class="tab "><table><caption><b>Tabla 1.</b> Estimación del efecto medio desde el 30 de noviembre de 2018 hasta febrero de 2020.</caption><thead><tr><th scope="col">Método</th><th scope="col">Efecto en NO₂</th><th scope="col">Incertidumbre</th></tr></thead><tbody><tr><td>Diferencias en diferencias</td><td>−14,2 %</td><td>IC 95 %: −18,3 % a −9,9 %</td></tr><tr><td>Control sintético</td><td>−18,0 %</td><td>puesto 2 de 19, p = 0,11</td></tr><tr><td>Gradient boosting</td><td>−16,1 %</td><td>fechas ficticias: entre 0 % y +5 %</td></tr></tbody></table></div><p>Las fechas ficticias dan efectos nulos o ligeramente positivos, lejos del −16 % real, así que el modelo no genera caídas por sí solo. Quitar una estación de control cada vez apenas mueve el resultado, que queda entre −13,2 % y −15,2 %.</p><figure id="f2"><figcaption><b>Figura 2.</b> Diferencia mensual entre Plaza del Carmen y las estaciones de control, ya ajustada por meteorología. La banda es un intervalo aproximado del 95 %. Durante cinco años oscila en torno a cero y cae con claridad a principios de 2019.</figcaption></figure><h3>El efecto se fue atenuando</h3><div class="tab "><table><caption><b>Tabla 2.</b> Efecto por fases, estimado con diferencias en diferencias.</caption><thead><tr><th scope="col">Fase</th><th scope="col">Efecto</th><th scope="col">IC 95 %</th></tr></thead><tbody><tr><td>Dic. 2018 a mediados de marzo de 2019 (solo avisos)</td><td>−14,8 %</td><td>−20,3 % a −9,0 %</td></tr><tr class=hi><td>Mediados de marzo a junio de 2019 (multas)</td><td>−30,5 %</td><td>−36,3 % a −24,2 %</td></tr><tr><td>Julio a diciembre de 2019</td><td>−5,7 %</td><td>−8,7 % a −2,7 %</td></tr><tr><td>Enero y febrero de 2020</td><td>−4,6 %</td><td>−8,3 % a −0,8 %</td></tr></tbody></table></div><p>La atenuación coincide con la moratoria de multas anunciada por el nuevo gobierno municipal en julio de 2019, que un juzgado paralizó días después, y también con la adaptación de los conductores. Este diseño no permite separar ambas explicaciones.</p><figure id="f3"><figcaption><b>Figura 3.</b> Cambio en el NO₂ por hora del día respecto a las estaciones de control. La mayor caída es a las 16:00: un 44 % en fin de semana y un 28 % entre semana.</figcaption></figure><h3>No hay efecto borde</h3><p>Si el tráfico se hubiera limitado a rodear el perímetro, las estaciones cercanas mostrarían subidas. Las cinco estimaciones son negativas.</p><figure id="f4"><figcaption><b>Figura 4.</b> Cambio estimado en las cinco estaciones a menos de 3 km de Sol. Las barras indican el intervalo de confianza del 95 %.</figcaption></figure>
+</section>
+<section id="discusion">
+<h2>5. Discusión y limitaciones</h2>
+<ul>
+<li><b>Una sola estación.</b> Con una unidad tratada y 18 controles, el menor valor p posible en la prueba de placebo es 0,05. El 0,11 obtenido no alcanza la significación habitual. La evidencia descansa en que los tres métodos coinciden y en la estabilidad previa a la medida.</li>
+<li><b>Un placebo incómodo.</b> Tres Olivos, en el extremo norte, muestra una caída del 19 % que no tiene relación con la zona. Otras estaciones suben. El ruido propio de cada estación es considerable.</li>
+<li><b>Periodo corto.</b> Hay quince meses de datos posteriores, por el corte previo a la pandemia.</li>
+</ul>
+</section>
+<section id="conclusiones">
+<h2>6. Conclusiones</h2>
+<p>Los datos apoyan que Madrid Central redujo el NO₂ dentro de su perímetro en torno a un 15 % durante sus primeros quince meses, sin empeorar el entorno. La fuerte diferencia entre fases sugiere que el efecto dependió de que la restricción se aplicara de forma efectiva.</p>
+</section>
+<section id="referencias">
+<h2>Referencias</h2>
+<ul class="ref"><li>Abadie, A., Diamond, A. y Hainmueller, J. (2010). <a href="https://doi.org/10.1198/jasa.2009.ap08746" rel="noopener">Synthetic Control Methods for Comparative Case Studies</a>. <i>JASA</i>.</li><li>Ayuntamiento de Madrid. <a href="https://datos.madrid.es/dataset/201200-0-calidad-aire-horario" rel="noopener">Calidad del aire, datos horarios</a>.</li><li>NOAA. <a href="https://registry.opendata.aws/noaa-isd/" rel="noopener">Integrated Surface Database</a>.</li></ul>
+</section>
+</article>
+<aside><ol><li><a href="#introduccion">1. Introducción</a></li><li><a href="#datos">2. Datos</a></li><li><a href="#metodo">3. Método</a></li><li><a href="#resultados">4. Resultados</a></li><li><a href="#discusion">5. Discusión y limitaciones</a></li><li><a href="#conclusiones">6. Conclusiones</a></li><li><a href="#referencias">Referencias</a></li></ol></aside>
+</main>
+<footer><div><span>© 2026 Alejandro Rodríguez Cervera</span><a href="../../#proyectos">Ver todos los proyectos</a></div></footer>
+<script src="../graficos.js"></script>
+<script>
+grafico('f1', {"tipo":"lineas","titulo":"NO₂ medio mensual en Madrid, 2014 a febrero de 2020 (µg/m³)","x":["2014-01","2014-02","2014-03","2014-04","2014-05","2014-06","2014-07","2014-08","2014-09","2014-10","2014-11","2014-12","2015-01","2015-02","2015-03","2015-04","2015-05","2015-06","2015-07","2015-08","2015-09","2015-10","2015-11","2015-12","2016-01","2016-02","2016-03","2016-04","2016-05","2016-06","2016-07","2016-08","2016-09","2016-10","2016-11","2016-12","2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08","2018-09","2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02"],"min":0,"dec":1,"dejes":0,"uni":"","nf":"Mes","hitos":[[59,"Entra en vigor","end"],[62,"Multas","start"]],"series":[{"n":"Plaza del Carmen (dentro)","c":"azul","y":[43.3,36.9,42.3,34.7,30.5,29.8,31.7,27.6,33.7,51.9,50.2,71.0,72.6,44.4,51.6,35.9,36.1,43.1,46.3,38.1,46.0,50.5,62.6,68.2,45.9,42.5,45.7,41.6,38.7,37.2,46.5,42.3,51.5,56.8,51.8,60.2,60.2,49.6,46.6,42.0,41.5,43.9,43.9,39.7,42.3,65.7,62.3,51.0,52.0,58.5,41.0,42.1,41.2,37.7,33.2,40.6,46.6,48.5,39.9,52.6,54.7,51.8,34.3,21.8,22.6,26.0,35.3,33.1,37.6,45.1,29.9,41.5,49.5,49.7]},{"n":"Estaciones cercanas (5)","c":"verde","y":[43.1,38.2,40.5,32.2,27.1,27.3,30.6,25.3,35.9,46.5,41.4,57.5,66.3,38.7,46.3,34.5,34.2,36.1,38.7,29.5,38.9,43.8,58.2,65.4,44.9,39.1,39.9,35.6,33.9,34.4,34.3,30.6,47.8,54.5,52.5,58.5,56.3,46.7,44.6,35.3,34.8,36.7,36.1,30.0,44.8,56.8,65.6,56.0,51.0,49.0,33.4,34.9,33.0,31.3,31.8,32.1,42.7,44.0,43.2,55.8,58.1,58.2,39.7,30.7,26.0,27.5,28.1,27.6,32.2,41.5,29.3,41.4,49.9,44.7]},{"n":"Estaciones de control (18)","c":"gris","y":[36.7,34.5,37.5,28.6,23.7,25.0,26.3,22.2,32.2,43.4,40.9,59.5,65.7,35.0,39.7,27.5,26.4,28.6,31.1,24.9,34.2,41.2,55.7,64.2,41.1,34.2,34.6,31.0,29.5,28.4,29.1,27.4,41.7,47.2,47.7,55.3,51.9,40.9,39.6,28.7,28.7,29.0,31.4,26.7,38.6,51.4,61.6,52.7,47.9,44.2,27.7,29.3,27.7,25.3,26.0,27.2,35.5,38.2,38.8,54.1,54.6,54.9,35.3,26.8,21.4,23.9,25.4,25.0,31.0,41.6,26.9,40.8,46.4,45.3]}],ex:(x)=>x.endsWith('-01')?x.slice(0,4):'',nx:x=>new Date(x+'-15').toLocaleDateString('es-ES',{month:'long',year:'numeric'})});
+grafico('f2', {"tipo":"lineas","titulo":"Plaza del Carmen frente a los controles, ajustado por meteorología","x":["2014-01","2014-02","2014-03","2014-04","2014-05","2014-06","2014-07","2014-08","2014-09","2014-10","2014-11","2014-12","2015-01","2015-02","2015-03","2015-04","2015-05","2015-06","2015-07","2015-08","2015-09","2015-10","2015-11","2015-12","2016-01","2016-02","2016-03","2016-04","2016-05","2016-06","2016-07","2016-08","2016-09","2016-10","2016-11","2016-12","2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08","2018-09","2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02"],"dec":1,"dejes":0,"uni":" %","nf":"Mes","hitos":[[59,"Entra en vigor","end"],[62,"Multas","start"]],"series":[{"n":"Diferencia","c":"azul","y":[5.6,-6.0,-11.3,-9.7,-8.2,-13.4,-9.2,-12.7,-11.8,-4.6,12.6,6.6,-0.6,0.8,-5.3,-0.9,-6.0,7.4,4.9,4.7,11.5,0.4,1.0,1.2,-0.7,-0.3,2.3,-3.7,-2.7,-3.3,9.4,4.8,3.6,-1.4,3.9,3.0,-1.9,2.5,-5.5,3.5,7.2,4.7,0.6,1.6,-6.7,2.2,-10.0,-8.8,-2.3,3.2,22.6,11.9,11.1,6.2,-5.0,3.4,5.5,3.6,-7.7,-7.5,-10.9,-17.2,-24.8,-42.1,-28.1,-24.0,-1.3,-6.8,-5.8,-11.0,-0.6,-7.8,-3.0,-5.5],"lo":[-3.3,-11.4,-17.4,-17.6,-16.5,-20.4,-16.5,-20.1,-18.7,-15.0,3.7,-5.6,-8.1,-8.8,-13.6,-10.1,-14.7,-0.6,-2.9,-4.1,3.9,-4.5,-7.5,-3.8,-6.3,-10.1,-6.8,-10.7,-11.3,-12.2,-2.7,-5.5,-6.8,-7.9,-3.5,-5.6,-9.7,-4.8,-13.7,-5.0,-1.5,-3.1,-7.8,-8.7,-19.4,-4.1,-19.1,-16.7,-13.8,-7.2,3.4,-0.6,-6.7,-3.9,-13.5,-8.5,-7.1,-12.5,-19.1,-13.6,-19.7,-25.4,-31.7,-49.8,-34.6,-33.4,-9.4,-16.2,-12.8,-16.7,-6.8,-12.5,-9.7,-12.9],"hi":[15.4,-0.2,-4.7,-1.1,0.9,-5.7,-1.2,-4.8,-4.3,7.0,22.2,20.4,7.5,11.5,3.8,9.3,3.7,15.9,13.3,14.4,19.6,5.5,10.2,6.5,5.2,10.5,12.3,3.8,6.7,6.5,23.1,16.2,15.1,5.6,11.8,12.5,6.6,10.5,3.6,12.8,16.7,13.0,9.9,13.0,7.9,8.8,0.1,-0.1,10.7,14.9,45.4,25.9,32.3,17.3,4.3,16.8,19.7,22.7,5.4,-1.0,-1.2,-8.1,-17.1,-33.3,-20.9,-13.3,7.4,3.8,1.7,-4.8,6.0,-2.8,4.3,2.5]}],ex:(x)=>x.endsWith('-01')?x.slice(0,4):'',nx:x=>new Date(x+'-15').toLocaleDateString('es-ES',{month:'long',year:'numeric'})});
+grafico('f3', {"tipo":"lineas","titulo":"Cambio en el NO₂ según la hora","x":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"dec":1,"dejes":0,"max":0,"uni":" %","nf":"Hora","ejeX":"Hora del día","series":[{"n":"Laborables","c":"azul","y":[-16.5,-12.7,-17.1,-19.1,-13.8,-18.7,-18.2,-8.9,-5.9,-5.1,-7.0,-9.4,-13.9,-18.4,-21.6,-25.6,-27.6,-27.5,-27.3,-23.9,-20.7,-18.5,-14.8,-12.1]},{"n":"Fin de semana","c":"naranja","y":[-26.9,-28.9,-27.3,-28.2,-24.2,-21.7,-18.5,-21.9,-17.3,-19.4,-22.6,-25.4,-27.9,-32.1,-35.5,-40.8,-44.0,-43.7,-40.2,-38.1,-31.8,-27.4,-25.3,-24.6]}],nx:x=>x+':00'});
+grafico('f4', {"tipo":"intervalos","titulo":"Estaciones alrededor de la zona","nf":"Estación","dec":1,"uni":" %","filas":[{"n":"Parque del Retiro","e":-11.6,"lo":-15.3,"hi":-7.7,"c":"verde"},{"n":"Castellana","e":-7.5,"lo":-11.0,"hi":-3.9,"c":"verde"},{"n":"Plaza de España","e":-5.0,"lo":-9.3,"hi":-0.5,"c":"verde"},{"n":"Escuelas Aguirre","e":-2.9,"lo":-6.5,"hi":0.9,"c":"verde"},{"n":"Méndez Álvaro","e":-1.5,"lo":-3.5,"hi":0.6,"c":"verde"}]});
+</script>
+</body>
+</html>

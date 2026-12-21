@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una base de datos que impide vender más entradas que asientos · Alejandro Rodríguez Cervera</title>
+<meta name="description" content="Diseño e implementación en MySQL de una base de datos de eventos culturales: modelo entidad-relación, reglas de negocio con triggers y consultas analíticas.">
+<meta property="og:title" content="Una base de datos que impide vender más entradas que asientos">
+<meta property="og:description" content="Diseño e implementación en MySQL de una base de datos de eventos culturales: modelo entidad-relación, reglas de negocio con triggers y consultas analíticas.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../articulo.css">
+</head>
+<body>
+<nav><div><b><a href="../../">Alejandro Rodríguez</a></b><a href="../../#proyectos">Proyectos</a></div></nav>
+<main>
+<header>
+<h1 class="w">Una base de datos que impide vender más entradas que asientos</h1>
+<p class="by">Alejandro Rodríguez Cervera · Abril de 2026 · MySQL, SQL</p>
+<div class="lk"><a href="https://github.com/AlejandroRodriguezCervera/ArteVidaCultura-SQL" rel="noopener">Código en GitHub</a><a href="https://github.com/AlejandroRodriguezCervera/ArteVidaCultura-SQL/blob/main/ArteVidaCultura.pdf" rel="noopener">Memoria en PDF</a></div>
+</header>
+<div class="sum">
+<h2>Resumen</h2>
+<p>Diseño la base de datos de una empresa ficticia de eventos culturales, desde el modelo entidad-relación hasta las consultas de negocio. Ocho tablas normalizadas guardan personas, artistas, eventos y ubicaciones, y cuatro triggers aplican reglas que las claves no pueden expresar, como no superar el aforo o no valorar un evento que aún no se ha celebrado. Sobre datos de prueba, las consultas comparan ingresos y costes, ocupación y valoraciones. También sirven para mostrar un error clásico: sumar después de unir dos tablas multiplica los costes.</p>
+<dl class="kpi"><div><dt>tablas relacionadas</dt><dd>8</dd></div><div><dt>triggers con reglas de negocio</dt><dd>4</dd></div><div><dt>consultas de análisis</dt><dd>10</dd></div><div><dt>vista reutilizable para informes</dt><dd>1</dd></div></dl>
+</div>
+<article>
+<section id="introduccion">
+<h2>1. Introducción</h2>
+<p>Una empresa de eventos necesita saber quién actúa, quién asiste, dónde y a qué precio. El reto está en que muchas de sus reglas son del negocio y no de la estructura: una sala tiene un aforo, un artista no puede estar en dos sitios a la vez y nadie puede opinar de un concierto que no ha ocurrido. Este proyecto coloca esas reglas en la propia base de datos para que se cumplan con independencia de la aplicación que la use.</p>
+</section>
+<section id="diseno">
+<h2>2. Diseño</h2>
+<p>Artista es una especialización de persona. Así, alguien puede actuar en un evento y asistir a otro sin duplicar sus datos. El teléfono tiene tabla propia porque una persona puede tener varios, y las relaciones de muchos a muchos entre personas y eventos guardan sus propios atributos: la valoración y el pago.</p>
+<figure><div class="sch"><div><b>persona</b><u>idPersona</u>, nombreP, ap1, ap2, email</div><div><b>telefono</b><u>numTel</u>, <em>idPersona → persona</em></div><div><b>artista</b><u>idPersona → persona</u>, nomArt, biblioArt</div><div><b>actividades</b><u>idAct</u>, nomAct, tipo</div><div><b>ubicacion</b><u>idUbicacion</u>, nombreUbi, direccion, tipoUbi, aforo, precioAlq, caract</div><div><b>eventos</b><u>idEvento</u>, nombEvento, fecha, hora, precioEv, descripEv, <em>idUbicacion → ubicacion, idAct → actividades</em></div><div><b>asistente</b><u>idPersona → persona, idEvento → eventos</u>, valoracion</div><div><b>participa</b><u>idPersona → artista, idEvento → eventos</u>, pago_Art</div></div><figcaption><b>Figura 1.</b> Esquema relacional. La clave primaria aparece subrayada y las flechas indican claves foráneas.</figcaption></figure>
+<p>Los datos de prueba incluyen 100 personas, 25 artistas, 20 eventos, 15 ubicaciones, 40 participaciones y 75 asistencias. Son inventados, de modo que los resultados ilustran las consultas y no describen un negocio real.</p>
+</section>
+<section id="reglas">
+<h2>3. Reglas de negocio</h2>
+<div class="tab tx"><table><caption><b>Tabla 1.</b> Reglas implementadas y respuesta de la base de datos al intentar incumplirlas.</caption><thead><tr><th scope="col">Regla</th><th scope="col">Mecanismo</th><th scope="col">Al incumplirla</th></tr></thead><tbody><tr><td>No superar el aforo al registrar asistentes</td><td>trigger al insertar</td><td>«No se puede superar el aforo de la ubicación»</td></tr><tr><td>No mover un evento a una sala donde no cabe el público</td><td>trigger al actualizar</td><td>«No se puede mover el evento a una ubicacion con aforo insuficiente»</td></tr><tr><td>Un artista no actúa en dos eventos a la vez</td><td>trigger al insertar</td><td>«El artista ya participa en otro evento en la misma fecha y hora»</td></tr><tr><td>No valorar un evento futuro</td><td>trigger al insertar</td><td>«No se puede valorar un evento que aún no ha ocurrido»</td></tr><tr><td>Correo con formato válido, teléfono de 9 cifras y valoración de 0 a 5</td><td>restricción <code>CHECK</code></td><td>rechaza la fila</td></tr></tbody></table></div><p>Para esta página ejecuté el script completo en MariaDB, compatible con MySQL salvo el orden de una cláusula, e intenté incumplir las cuatro reglas con trigger y el formato del correo. Las cinco operaciones fueron rechazadas.</p>
+</section>
+<section id="resultados">
+<h2>4. Resultados</h2>
+<h3>Ingresos frente a pago a artistas</h3><figure id="f2"><figcaption><b>Figura 2.</b> Recaudación estimada (asistentes registrados por precio de la entrada) y pago total a los artistas en cada evento, con datos de prueba.</figcaption></figure><p>En los datos de prueba, ningún evento cubre lo que paga a sus artistas. Es lo esperable con 3 o 4 asistentes registrados en casi todos ellos. Solo un evento, la Exposición Modernista, supera el 20 % de ocupación, con 15 de 50 plazas.</p><h3>Agregar antes de unir</h3>
+<p>Cada evento tiene varios artistas y varios asistentes. Si se unen las dos tablas y luego se suma, cada pago se cuenta una vez por asistente. En el festival de Alcobendas, el coste pasaría de 380 € a 1.520 €. La solución es resumir cada tabla por separado:</p>
+<pre><code>WITH costes AS (
+  SELECT idEvento, SUM(pago_Art) AS coste_artistas
+  FROM participa
+  GROUP BY idEvento
+)
+SELECT r.nombEvento, c.coste_artistas, r.recaudacion_estimada
+FROM resumen_eventos r
+JOIN costes c USING (idEvento)
+WHERE c.coste_artistas > r.recaudacion_estimada;</code></pre>
+<h3>Calidad y precio</h3><figure id="f3"><figcaption><b>Figura 3.</b> Valoración media dividida entre el precio de la entrada, los tres primeros puestos contando empates. Se calcula con la función de ventana <code>DENSE_RANK</code>.</figcaption></figure>
+</section>
+<section id="discusion">
+<h2>5. Discusión y limitaciones</h2>
+<ul>
+<li>El control de aforo cuenta los asistentes en cada inserción. Con muchas ventas simultáneas haría falta bloquear la fila del evento para evitar que dos compras ocupen la última plaza.</li>
+<li>El control de artistas compara fecha y hora de inicio, no la duración. Dos eventos solapados con distinta hora no se detectan.</li>
+<li>Los datos son pequeños y ficticios, por lo que no se ha medido el rendimiento ni el efecto de los índices.</li>
+</ul>
+</section>
+<section id="conclusiones">
+<h2>6. Conclusiones</h2>
+<p>Un buen modelo relacional elimina duplicidades, y los triggers llevan las reglas del negocio al único sitio por el que pasan todos los datos. La parte analítica recuerda que un resultado de SQL puede ejecutarse sin errores y ser incorrecto: conviene comprobar cuántas filas genera cada unión antes de sumar.</p>
+</section>
+<section id="referencias">
+<h2>Referencias</h2>
+<ul class="ref"><li>MySQL. <a href="https://dev.mysql.com/doc/refman/8.4/en/trigger-syntax.html" rel="noopener">Trigger Syntax and Examples</a>.</li><li>MySQL. <a href="https://dev.mysql.com/doc/refman/8.4/en/window-functions.html" rel="noopener">Window Functions</a>.</li></ul>
+</section>
+</article>
+<aside><ol><li><a href="#introduccion">1. Introducción</a></li><li><a href="#diseno">2. Diseño</a></li><li><a href="#reglas">3. Reglas de negocio</a></li><li><a href="#resultados">4. Resultados</a></li><li><a href="#discusion">5. Discusión y limitaciones</a></li><li><a href="#conclusiones">6. Conclusiones</a></li><li><a href="#referencias">Referencias</a></li></ol></aside>
+</main>
+<footer><div><span>© 2026 Alejandro Rodríguez Cervera</span><a href="../../#proyectos">Ver todos los proyectos</a></div></footer>
+<script src="../graficos.js"></script>
+<script>
+grafico('f2', {"tipo":"barras","titulo":"Recaudación estimada y coste de artistas (euros)","nf":"Evento","dec":0,"series":[["Recaudación","azul"],["Pago a artistas","naranja"]],"filas":[{"n":"Jazz Summer Nights","v":[200,400]},{"n":"Exposición Modernista","v":[150,350]},{"n":"Jazz Reloaded","v":[150,400]},{"n":"Góspel Internacional","v":[120,400]},{"n":"Rock Classics","v":[105,450]},{"n":"Pop Hits","v":[84,380]},{"n":"Reggaeton Summer","v":[90,420]},{"n":"Festival clásico de Alcobendas","v":[80,380]},{"n":"Innovación Avanzada","v":[81,430]},{"n":"Conferencia Innovación","v":[75,430]},{"n":"Blues Night","v":[60,380]},{"n":"Arte Digital","v":[66,420]},{"n":"Clásico de Primavera II","v":[66,420]},{"n":"Bernarda Alba","v":[54,420]},{"n":"Hamlet","v":[60,520]},{"n":"Romeo y Julieta","v":[54,470]},{"n":"Fotografía Urbana","v":[36,330]},{"n":"Modernista II","v":[36,350]},{"n":"Escultura Contemporánea","v":[36,380]},{"n":"Hamlet Reloaded","v":[48,520]}]});
+grafico('f3', {"tipo":"barras","titulo":"Mejor relación entre valoración y precio","nf":"Evento","dec":3,"series":[["Puntos por euro","azul"]],"filas":[{"n":"Fotografía Urbana","v":[0.417]},{"n":"Exposición Modernista","v":[0.409]},{"n":"Escultura Contemporánea","v":[0.333]},{"n":"Hamlet","v":[0.333]},{"n":"Modernista II","v":[0.333]}]});
+</script>
+</body>
+</html>

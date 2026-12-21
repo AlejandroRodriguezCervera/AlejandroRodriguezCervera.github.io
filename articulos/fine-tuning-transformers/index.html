@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De DeBERTa a un LLM de 7B: qué aporta el fine-tuning con recursos limitados · Alejandro Rodríguez Cervera</title>
+<meta name="description" content="Tres experimentos de fine-tuning con Hugging Face: inferencia textual y QA extractiva con DeBERTa-v3, y QA generativa con Qwen2.5-7B y QLoRA.">
+<meta property="og:title" content="De DeBERTa a un LLM de 7B: qué aporta el fine-tuning con recursos limitados">
+<meta property="og:description" content="Tres experimentos de fine-tuning con Hugging Face: inferencia textual y QA extractiva con DeBERTa-v3, y QA generativa con Qwen2.5-7B y QLoRA.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../articulo.css">
+</head>
+<body>
+<nav><div><b><a href="../../">Alejandro Rodríguez</a></b><a href="../../#proyectos">Proyectos</a></div></nav>
+<main>
+<header>
+<h1 class="w">De DeBERTa a un LLM de 7B: qué aporta el fine-tuning con recursos limitados</h1>
+<p class="by">Alejandro Rodríguez Cervera · Diciembre de 2026 · PyTorch, Transformers, PEFT</p>
+<div class="lk"><a href="https://github.com/AlejandroRodriguezCervera/nlp-transformers-finetuning" rel="noopener">Código en GitHub</a><a href="https://github.com/AlejandroRodriguezCervera/nlp-transformers-finetuning/blob/main/notebooks/03_generative_qa_qwen25_qlora.ipynb" rel="noopener">Notebook de QLoRA</a></div>
+</header>
+<div class="sum">
+<h2>Resumen</h2>
+<p>Adapto modelos preentrenados a dos tareas de comprensión del inglés en una sola GPU de Google Colab. DeBERTa-v3-large aprende a decidir si una frase se deduce de otra con un 91 % de acierto en los géneros de entrenamiento y un 87 % en géneros nuevos. En preguntas sobre un texto comparo ese mismo modelo con Qwen2.5-7B, ajustado con QLoRA entrenando el 0,53 % de sus parámetros. En una prueba de 20 preguntas ambos parecen casi perfectos, pero el LLM baja del 97,5 % al 80,2 % al ampliarla a otros 32 pasajes. Una evaluación pequeña puede dar una imagen demasiado optimista.</p>
+<dl class="kpi"><div><dt>de acierto en inferencia textual</dt><dd>0,91</dd></div><div><dt>en géneros de texto no vistos</dt><dd>0,87</dd></div><div><dt>de los parámetros entrenados con QLoRA</dt><dd>0,53 %</dd></div><div><dt>de coincidencia del LLM en 32 pasajes nuevos</dt><dd>80,2 %</dd></div></dl>
+</div>
+<article>
+<section id="introduccion">
+<h2>1. Introducción</h2>
+<p>Ajustar un modelo preentrenado ya no exige un centro de cálculo. Este trabajo explora hasta dónde se llega con una GPU de Colab y compara dos caminos para la misma tarea: un codificador que señala la respuesta en el texto y un modelo generativo que la escribe.</p>
+</section>
+<section id="datos">
+<h2>2. Datos</h2>
+<div class="tab tx"><table><caption><b>Tabla 1.</b> Subconjuntos usados. Se filtran los textos cortos para que cada entrenamiento quepa en una sesión, así que las cifras no son comparables con los rankings públicos.</caption><thead><tr><th scope="col">Tarea</th><th scope="col">Dataset</th><th scope="col">Filtro</th><th scope="col">Entrenamiento</th><th scope="col">Evaluación</th></tr></thead><tbody><tr><td>Inferencia textual</td><td><a href="https://huggingface.co/datasets/nyu-mll/glue" rel="noopener">MNLI</a></td><td>premisa de menos de 20 caracteres</td><td>13.635 pares</td><td>413 del mismo género y 296 de otros</td></tr><tr><td>Preguntas sobre un texto</td><td><a href="https://huggingface.co/datasets/rajpurkar/squad" rel="noopener">SQuAD 1.1</a></td><td>pasaje de menos de 400 caracteres</td><td>6.880 preguntas</td><td>20 preguntas y 32 pasajes adicionales</td></tr></tbody></table></div>
+</section>
+<section id="metodo">
+<h2>3. Método</h2>
+<h3>Inferencia textual</h3>
+<p>DeBERTa-v3-large recibe la premisa y la hipótesis juntas y las clasifica en implicación, neutral o contradicción. Se entrena el modelo completo durante cuatro épocas y se conserva la de mejor F1 macro.</p>
+<h3>Preguntas y respuestas con un codificador</h3>
+<p>El mismo modelo predice el primer y el último token de la respuesta. Las posiciones se alinean por caracteres, lo que resuelve los casos en que una palabra aparece varias veces en el pasaje.</p>
+<h3>Preguntas y respuestas con un LLM</h3>
+<ul>
+<li><b>QLoRA.</b> Qwen2.5-7B se carga cuantizado a 4 bits y solo se entrenan adaptadores LoRA: 40 millones de parámetros de 7.656 millones. Cabe en una T4 de 16 GB y tarda 132 minutos.</li>
+<li><b>Pérdida enmascarada.</b> El error se calcula solo en los tokens de la respuesta y en el de fin de secuencia.</li>
+<li><b>Decodificación restringida.</b> Un árbol de prefijos construido con el pasaje obliga al modelo a copiar fragmentos que existen. No puede inventar texto, aunque sí elegir el fragmento equivocado.</li>
+</ul>
+</section>
+<section id="resultados">
+<h2>4. Resultados</h2>
+<h3>La clase neutral es la más difícil</h3><figure id="f1"><figcaption><b>Figura 1.</b> Recall por clase en inferencia textual. El modelo reconoce casi todas las contradicciones, pero se le escapa uno de cada cinco casos neutrales, los que tienen menos pistas léxicas.</figcaption></figure><p>En los géneros de entrenamiento acierta el 91 % y en géneros nuevos el 87 %. Con 413 y 296 ejemplos, el margen de error es de unos 3 y 4 puntos, así que la diferencia entre ambos es orientativa.</p><figure id="f2"><figcaption><b>Figura 2.</b> Pérdida por época en inferencia textual. A partir de la segunda época el modelo sigue mejorando en entrenamiento y empeora en validación, por eso se recupera el punto de control de la época 2.</figcaption></figure><h3>Veinte preguntas no bastan</h3><figure id="f3"><figcaption><b>Figura 3.</b> Coincidencia media de palabras con la respuesta correcta. El codificador solo se evaluó en las 20 preguntas.</figcaption></figure><p>El codificador acertó las 20 preguntas y el LLM 19. Con otros 32 pasajes, la coincidencia del LLM bajó 17 puntos. Incluso un 20 de 20 es compatible con un acierto real de alrededor del 83 %, según el intervalo exacto del 95 %.</p><div class="tab tx"><table><caption><b>Tabla 2.</b> Coste de las dos soluciones para la misma tarea.</caption><thead><tr><th scope="col"></th><th scope="col">DeBERTa-v3-large</th><th scope="col">Qwen2.5-7B + QLoRA</th></tr></thead><tbody><tr><td>Forma de responder</td><td>señala el fragmento</td><td>genera el fragmento</td></tr><tr><td>Parámetros entrenados</td><td>todos</td><td>40 M (0,53 %)</td></tr><tr><td>Épocas</td><td>4</td><td>2</td></tr><tr><td>Tiempo de entrenamiento</td><td>43 min (GPU de Colab)</td><td>132 min (T4)</td></tr></tbody></table></div>
+</section>
+<section id="discusion">
+<h2>5. Discusión y limitaciones</h2>
+<ul>
+<li>La evaluación de preguntas es pequeña y usa solapamiento de palabras. El siguiente paso es medir coincidencia exacta y F1 en toda la validación de SQuAD.</li>
+<li>El 0,91 de inferencia textual es algo optimista, porque la época se eligió con ese mismo conjunto. El 0,87 procede de datos que no intervinieron en ninguna decisión.</li>
+<li>La métrica de seguimiento del segundo experimento tenía un error de alineación durante el entrenamiento. No afecta a la evaluación final, que se calcula aparte.</li>
+<li>El LLM también sobreajusta pronto: su mejor pérdida de validación llega en la primera de las dos épocas.</li>
+</ul>
+</section>
+<section id="conclusiones">
+<h2>6. Conclusiones</h2>
+<p>QLoRA hace viable ajustar un modelo de 7.000 millones de parámetros en una GPU gratuita, y restringir la decodificación garantiza que la respuesta salga del texto. Para una tarea puramente extractiva, sin embargo, un codificador mucho más pequeño entrenó en un tercio del tiempo, aunque quizá en una GPU distinta, y no mostró desventaja en la prueba común. El LLM se justifica cuando hay que redactar, no solo localizar.</p>
+</section>
+<section id="referencias">
+<h2>Referencias</h2>
+<ul class="ref"><li>He, P., Gao, J. y Chen, W. (2021). <a href="https://arxiv.org/abs/2111.09543" rel="noopener">DeBERTaV3</a>.</li><li>Dettmers, T. et al. (2023). <a href="https://arxiv.org/abs/2305.14314" rel="noopener">QLoRA: Efficient Finetuning of Quantized LLMs</a>.</li><li>Williams, A., Nangia, N. y Bowman, S. (2018). <a href="https://arxiv.org/abs/1704.05426" rel="noopener">A Broad-Coverage Challenge Corpus for Sentence Understanding</a>.</li><li>Rajpurkar, P. et al. (2016). <a href="https://arxiv.org/abs/1606.05250" rel="noopener">SQuAD: 100,000+ Questions for Machine Comprehension of Text</a>.</li></ul>
+</section>
+</article>
+<aside><ol><li><a href="#introduccion">1. Introducción</a></li><li><a href="#datos">2. Datos</a></li><li><a href="#metodo">3. Método</a></li><li><a href="#resultados">4. Resultados</a></li><li><a href="#discusion">5. Discusión y limitaciones</a></li><li><a href="#conclusiones">6. Conclusiones</a></li><li><a href="#referencias">Referencias</a></li></ol></aside>
+</main>
+<footer><div><span>© 2026 Alejandro Rodríguez Cervera</span><a href="../../#proyectos">Ver todos los proyectos</a></div></footer>
+<script src="../graficos.js"></script>
+<script>
+grafico('f1', {"tipo":"barras","titulo":"Recall por clase","nf":"Clase","dec":2,"max":1,"series":[["Mismos géneros","azul"],["Géneros nuevos","naranja"]],"filas":[{"n":"Contradicción","v":[0.98,0.94]},{"n":"Implicación","v":[0.94,0.87]},{"n":"Neutral","v":[0.79,0.78]}]});
+grafico('f2', {"tipo":"lineas","titulo":"Curvas de aprendizaje de DeBERTa en MNLI","nf":"Época","x":[1,2,3,4],"min":0,"dec":3,"dejes":1,"ejeX":"Época","alto":240,"series":[{"n":"Entrenamiento","c":"gris","y":[0.3997,0.3019,0.1745,0.1035]},{"n":"Validación","c":"azul","y":[0.287,0.2673,0.3125,0.3735]}],nx:x=>'Época '+x});
+grafico('f3', {"tipo":"barras","titulo":"Preguntas sobre un texto: coincidencia con la respuesta","nf":"Modelo y prueba","dec":1,"uni":" %","max":100,"series":[["Coincidencia","azul"]],"filas":[{"n":"DeBERTa, 20 preguntas","v":[100],"c":"gris"},{"n":"Qwen, 20 preguntas","v":[97.5]},{"n":"Qwen, 32 pasajes más","v":[80.2]}],"leyenda":[["Qwen2.5-7B con QLoRA","azul"],["DeBERTa-v3-large","gris"]]});
+</script>
+</body>
+</html>
